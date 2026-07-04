@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Student Registration — Mahendra Bus Pass</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;800;900&family=Exo+2:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --neon:#00f0ff;--neon2:#cc00ff;--neon3:#ff0088;
+  --bg:#000008;--bg2:#010010;--bg3:#02001a;
+  --surface:#04041e;--surface2:#07072a;--surface3:#0b0b34;
+  --border:#14143a;--border2:#1e1e52;--border3:#2a2a70;
+  --text:#f0f2ff;--text2:#8899cc;--text3:#3d4d80;--text4:#1e2850;
+  --red:#ff1144;--green:#00ff77;
+  --font-head:'Orbitron',sans-serif;--font-body:'Exo 2',sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-body);background:var(--bg);color:var(--text);min-height:100vh;padding:0}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;background-image:linear-gradient(rgba(56,189,248,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(56,189,248,.022) 1px,transparent 1px);background-size:52px 52px}
+.demo-bg{position:relative;z-index:1;text-align:center}
+.demo-title{font-family:var(--font-head);font-size:22px;font-weight:800;color:#fff;letter-spacing:3px;margin-bottom:6px}
+.demo-title span{color:var(--neon2)}
+.demo-sub{font-size:13px;color:var(--text3);margin-bottom:10px}
+.demo-badges{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin-bottom:22px}
+.badge{padding:5px 13px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.5px;border:1px solid var(--border2);color:var(--text3)}
+.badge.hi{background:rgba(204,0,255,.10);border-color:rgba(204,0,255,.4);color:var(--neon2)}
+.launch-btn{display:inline-flex;align-items:center;gap:9px;padding:13px 28px;border-radius:10px;cursor:pointer;font-family:var(--font-head);font-size:13px;font-weight:800;letter-spacing:1.5px;border:none;background:linear-gradient(135deg,var(--neon2),var(--neon));color:#000;box-shadow:0 4px 24px rgba(0,240,255,.28);transition:all .15s}
+.launch-btn:hover{box-shadow:0 4px 36px rgba(0,240,255,.45);transform:translateY(-2px)}
+
+/* OVERLAY */
+#gfOverlay{position:fixed;inset:0;z-index:3000;background:rgba(0,0,0,.88);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);display:none;align-items:flex-start;justify-content:center;padding:16px;overflow-y:auto}
+#gfOverlay.open{display:flex}
+
+/* SHELL */
+.shell{width:100%;max-width:660px;margin:0 auto;display:flex;flex-direction:column;gap:12px;animation:up .3s cubic-bezier(.34,1.56,.64,1) both;padding-bottom:0}
+@keyframes up{from{opacity:0;transform:translateY(28px) scale(.96)}to{opacity:1;transform:none}}
+
+/* HEADER */
+.hdr{background:linear-gradient(135deg,#0c0c38,#070726);border:1px solid rgba(204,0,255,.45);border-top:5px solid var(--neon2);border-radius:14px;padding:22px 24px 18px;position:relative;overflow:hidden}
+.hdr::before{content:'';position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 500px 220px at 50% -10%,rgba(204,0,255,.08),transparent 70%)}
+.form-title{font-family:var(--font-head);font-size:21px;font-weight:800;color:#fff;letter-spacing:2px;margin-bottom:4px}
+.form-title span{color:var(--neon2)}
+.form-desc{font-size:13px;color:var(--text2);line-height:1.5;margin-bottom:14px}
+.prog-track{height:4px;background:rgba(255,255,255,.07);border-radius:4px;overflow:hidden}
+.prog-fill{height:100%;border-radius:4px;background:linear-gradient(90deg,var(--neon2),var(--neon));transition:width .4s ease}
+.step-lbl{font-size:11px;color:var(--text3);margin-top:6px;text-transform:uppercase;letter-spacing:.5px}
+.step-lbl b{color:var(--neon2)}
+.mode-row{display:flex;gap:8px;margin-top:14px}
+.mode-btn{flex:1;padding:9px 10px;border-radius:10px;cursor:pointer;font-family:var(--font-body);font-size:12px;font-weight:800;border:1.5px solid var(--border);background:var(--surface);color:var(--text3);transition:all .15s;display:flex;align-items:center;justify-content:center;gap:6px}
+.mode-btn.on{background:rgba(204,0,255,.12);border-color:rgba(204,0,255,.5);color:var(--neon2);box-shadow:0 0 14px rgba(204,0,255,.15)}
+.mode-btn:hover:not(.on){border-color:var(--border2);color:var(--text2)}
+.x-btn{position:absolute;top:14px;right:16px;background:var(--surface2);border:1px solid var(--border2);color:var(--text2);cursor:pointer;font-size:14px;border-radius:7px;width:30px;height:30px;display:flex;align-items:center;justify-content:center;transition:all .14s;z-index:10}
+.x-btn:hover{border-color:var(--red);color:var(--red)}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:12px;padding:20px 22px;animation:up .22s ease both;transition:border-color .2s}
+.card:hover{border-color:var(--border2)}
+.sec-title{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--neon2);margin-bottom:16px;display:flex;align-items:center;gap:7px}
+.sec-title::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(204,0,255,.25),transparent)}
+
+/* FORM ELEMENTS */
+.q{margin-bottom:18px}.q:last-child{margin-bottom:0}
+.lbl{display:block;font-size:14px;font-weight:600;color:var(--text);margin-bottom:7px;line-height:1.4}
+.lbl .req{color:var(--red);margin-left:2px}.lbl .hint{font-size:11px;color:var(--text3);font-weight:400;margin-left:4px}
+.inp{width:100%;padding:11px 14px;border-radius:9px;background:var(--bg2);border:1.5px solid var(--border);color:var(--text);font-size:14px;font-family:var(--font-body);outline:none;transition:border-color .15s,box-shadow .15s}
+.inp:focus{border-color:var(--neon2);box-shadow:0 0 0 3px rgba(204,0,255,.12)}
+.inp::placeholder{color:var(--text4)}
+select.inp{cursor:pointer;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%233d4d80' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 12px center;padding-right:34px}
+select.inp option{background:#07072a}
+.inp.err{border-color:var(--red)!important;box-shadow:0 0 0 3px rgba(255,17,68,.10)}
+.err-msg{font-size:11px;color:var(--red);margin-top:4px;display:none}.err-msg.show{display:block}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:480px){.g2{grid-template-columns:1fr}}
+
+/* CHIPS */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:flex;align-items:center;gap:8px;padding:9px 16px;border-radius:10px;cursor:pointer;border:1.5px solid var(--border);background:var(--bg2);font-size:13px;font-weight:700;color:var(--text2);transition:all .15s;user-select:none}
+.chip input{display:none}
+.chip:hover{border-color:var(--border3);color:var(--text)}
+.chip.sc{background:rgba(0,240,255,.09);border-color:rgba(0,240,255,.4);color:var(--neon)}
+.chip.sp{background:rgba(255,0,136,.09);border-color:rgba(255,0,136,.4);color:var(--neon3)}
+
+/* PHOTO */
+.photo-zone{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.p-thumb{width:72px;height:72px;border-radius:12px;flex-shrink:0;border:2px solid rgba(204,0,255,.35);background:var(--bg3);display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:pointer;transition:border-color .15s}
+.p-thumb:hover{border-color:var(--neon2)}
+.pbtn{padding:8px 14px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:700;font-family:var(--font-body);border:1px solid rgba(204,0,255,.35);background:rgba(204,0,255,.08);color:var(--neon2);transition:all .14s;display:inline-flex;align-items:center;gap:5px}
+.pbtn:hover{background:rgba(204,0,255,.16)}
+.pbtn.r{border-color:rgba(255,17,68,.3);color:var(--red);background:rgba(255,17,68,.06)}.pbtn.r:hover{background:rgba(255,17,68,.12)}
+
+/* TIMING */
+.t-box{background:var(--bg3);border:1px solid var(--border2);border-radius:10px;padding:16px;margin-top:10px}
+.t-lbl{font-size:11px;font-weight:800;color:var(--neon);letter-spacing:1px;text-transform:uppercase;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.p-chips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:12px}
+.p-chip{padding:6px 14px;border-radius:20px;cursor:pointer;font-size:12px;font-weight:700;border:1.5px solid var(--border2);background:var(--surface);color:var(--text3);transition:all .14s;font-family:var(--font-body)}
+.p-chip:hover{border-color:var(--neon);color:var(--neon)}
+.p-chip.on{background:rgba(0,240,255,.10);border-color:var(--neon);color:var(--neon);box-shadow:0 0 8px rgba(0,240,255,.15)}
+.d-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.d-row .inp{flex:1;min-width:130px}
+.d-div{color:var(--text3);font-size:13px;font-weight:700;white-space:nowrap}
+#vDisp{margin-top:8px;font-size:12px;color:var(--neon);font-weight:700;min-height:18px}
+
+/* ════ SIGNATURE PAD ════ */
+.sig-tabs{display:flex;gap:0;margin-bottom:14px;border-radius:10px;overflow:hidden;border:1px solid var(--border2)}
+.sig-tab{flex:1;padding:11px 0;cursor:pointer;font-size:12px;font-weight:800;font-family:var(--font-body);border:none;background:var(--surface2);color:var(--text3);transition:all .15s;letter-spacing:.5px;text-transform:uppercase;display:flex;align-items:center;justify-content:center;gap:6px}
+.sig-tab.on{background:var(--surface3);color:var(--neon2);box-shadow:inset 0 -2px 0 var(--neon2)}
+.sig-tab:hover:not(.on){color:var(--text2);background:rgba(255,255,255,.03)}
+
+/* Canvas */
+.canvas-wrap{position:relative;border-radius:10px;overflow:hidden;border:2px dashed var(--border2);background:#fff;transition:border-color .15s;cursor:crosshair;user-select:none;touch-action:none}
+.canvas-wrap:hover,.canvas-wrap.drawing{border-color:rgba(204,0,255,.55);box-shadow:0 0 16px rgba(204,0,255,.08)}
+.canvas-wrap canvas{display:block;touch-action:none;width:100%}
+.sig-ph{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:13px;color:#aaa;pointer-events:none;font-family:var(--font-body);font-style:italic;gap:6px}
+.sig-ph.hid{display:none}
+.sig-ph svg{opacity:.3}
+
+/* Pen controls */
+.sig-ctrls{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:9px}
+.ctrl-lbl{font-size:10px;color:var(--text3);font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+.pen-btns{display:flex;gap:5px}
+.pen-btn{width:30px;height:30px;border-radius:7px;cursor:pointer;border:1.5px solid var(--border2);background:var(--surface2);color:var(--text2);display:flex;align-items:center;justify-content:center;transition:all .14s;font-family:serif;font-size:10px;font-weight:900}
+.pen-btn:hover{border-color:var(--neon2);color:var(--neon2)}
+.pen-btn.on{background:rgba(204,0,255,.15);border-color:var(--neon2);color:var(--neon2);box-shadow:0 0 8px rgba(204,0,255,.2)}
+.col-btns{display:flex;gap:6px;align-items:center}
+.col-btn{width:22px;height:22px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:all .14s;flex-shrink:0}
+.col-btn.on{border-color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 10px rgba(255,255,255,.15)}
+.clr-btn{margin-left:auto;padding:6px 14px;border-radius:8px;cursor:pointer;font-size:11px;font-weight:800;border:1px solid rgba(255,17,68,.3);background:rgba(255,17,68,.06);color:var(--red);font-family:var(--font-body);transition:all .14s;display:inline-flex;align-items:center;gap:5px}
+.clr-btn:hover{background:rgba(255,17,68,.14)}
+
+/* Upload zone */
+.sig-upload{border:2px dashed var(--border2);border-radius:10px;padding:24px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.sig-upload:hover,.sig-upload.drag{border-color:var(--neon2);background:rgba(204,0,255,.04)}
+.sig-upload .ui{font-size:32px;margin-bottom:7px;opacity:.6}
+.sig-upload .ut{font-size:14px;font-weight:700;color:var(--text);margin-bottom:4px}
+.sig-upload .us{font-size:12px;color:var(--text3)}
+.sig-prev{margin-top:12px;padding:10px 14px;background:var(--bg2);border:1px solid var(--border2);border-radius:9px;display:none;align-items:center;gap:12px}
+.sig-prev img{max-height:56px;border-radius:6px;border:1px solid var(--border2);background:#fff;padding:3px}
+.sig-prev-info strong{color:var(--green);font-size:12px;display:block;margin-bottom:2px}
+.sig-prev-info span{font-size:11px;color:var(--text3)}
+
+/* Saved badge */
+.sig-badge{display:none;align-items:center;gap:6px;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:800;background:rgba(0,255,119,.10);border:1px solid rgba(0,255,119,.30);color:var(--green);margin-bottom:12px;width:fit-content}
+.sig-badge.show{display:inline-flex}
+
+/* Skip note */
+.skip-note{font-size:12px;color:var(--text3);margin-top:12px;padding:10px 12px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;gap:8px}
+
+/* REVIEW */
+.rv-row{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px solid var(--border);font-size:13px}
+.rv-row:last-child{border-bottom:none}
+.rv-row .rl{color:var(--text3);min-width:110px}
+.rv-row .rv{color:var(--text);font-weight:600;text-align:right}
+.toggle-wrap{margin-top:14px;padding:12px 14px;background:var(--bg3);border:1px solid var(--border2);border-radius:9px;display:flex;align-items:center;gap:12px}
+.ts{position:relative;width:38px;height:21px;cursor:pointer;flex-shrink:0}
+.ts input{opacity:0;width:0;height:0}
+.tsl{position:absolute;inset:0;background:var(--border2);border-radius:21px;transition:.2s}
+.tsl::before{content:'';position:absolute;width:15px;height:15px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.ts input:checked+.tsl{background:var(--neon)}
+.ts input:checked+.tsl::before{transform:translateX(17px)}
+
+/* CSV */
+.csv-drop{border:2px dashed var(--border2);border-radius:12px;padding:30px 20px;text-align:center;cursor:pointer;transition:all .2s;background:var(--bg3)}
+.csv-drop:hover,.csv-drop.drag{border-color:var(--neon);background:rgba(0,240,255,.04);box-shadow:0 0 20px rgba(0,240,255,.08)}
+.csv-drop .di{font-size:38px;margin-bottom:8px;opacity:.65}
+.csv-drop .dt{font-size:15px;font-weight:700;color:var(--text);margin-bottom:4px}
+.csv-drop .ds{font-size:12px;color:var(--text3)}
+.csv-tw{overflow-x:auto;max-height:240px;overflow-y:auto;border-radius:10px;margin-top:10px}
+.csv-tbl{border-collapse:collapse;width:100%;font-size:12px}
+.csv-tbl th{padding:8px 12px;text-align:left;white-space:nowrap;background:var(--surface2);color:var(--neon);font-weight:800;font-size:10px;letter-spacing:.5px;text-transform:uppercase;border-bottom:1px solid var(--border2);position:sticky;top:0}
+.csv-tbl td{padding:7px 12px;color:var(--text2);border-bottom:1px solid var(--border);white-space:nowrap;max-width:180px;overflow:hidden;text-overflow:ellipsis}
+.csv-tbl tr:hover td{background:rgba(0,240,255,.03)}
+.csv-st{display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-top:10px}
+.csv-st.ok{background:rgba(0,255,119,.10);border:1px solid rgba(0,255,119,.30);color:var(--green)}
+.imp-opts{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.imp-opt{display:flex;align-items:center;gap:7px;padding:9px 14px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:700}
+.imp-opt.app{border:1.5px solid rgba(0,255,119,.25);background:rgba(0,255,119,.05);color:var(--green)}
+.imp-opt.rep{border:1.5px solid rgba(255,17,68,.22);background:rgba(255,17,68,.04);color:#ff4466}
+.tpl-tip{background:rgba(0,240,255,.05);border:1px solid rgba(0,240,255,.18);border-radius:9px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+
+/* NAV */
+.nav-row{display:flex;gap:8px;flex-wrap:nowrap;align-items:center;padding:12px 16px;background:var(--surface);border:1px solid var(--border);border-radius:12px;position:static;}
+.btn{padding:10px 14px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:800;font-family:var(--font-body);border:none;display:inline-flex;align-items:center;gap:5px;transition:all .15s;letter-spacing:.2px;white-space:nowrap;flex-shrink:0}
+.btn-nx{background:linear-gradient(135deg,var(--neon2),var(--neon));color:#000;box-shadow:0 4px 18px rgba(0,240,255,.22)}
+.btn-nx:hover{box-shadow:0 4px 28px rgba(0,240,255,.40);transform:translateY(-1px)}
+.btn-bk{background:var(--surface2);color:var(--text2);border:1px solid var(--border2)!important}
+.btn-bk:hover{color:var(--text);border-color:var(--border3)!important}
+.btn-sub{background:linear-gradient(135deg,#00ff77,#00f0ff);color:#000;box-shadow:0 4px 18px rgba(0,255,119,.22)}
+.btn-sub:hover{box-shadow:0 4px 28px rgba(0,255,119,.40);transform:translateY(-1px)}
+.btn-skip{background:transparent;border:1px solid var(--border2)!important;color:var(--text3)}
+.btn-skip:hover{color:var(--text2);border-color:var(--border3)!important}
+.btn-cx{background:transparent;color:var(--text3);border:1px solid var(--border)!important}
+.btn-cx:hover{color:var(--red);border-color:rgba(255,17,68,.3)!important}
+.dots{display:flex;gap:6px;margin-left:auto;align-items:center}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--border2);transition:all .2s}
+.dot.active{background:var(--neon2);box-shadow:0 0 8px rgba(204,0,255,.5);width:18px;border-radius:4px}
+.dot.done{background:var(--green)}
+
+/* SUCCESS */
+.success-card{text-align:center;padding:44px 24px;background:var(--surface);border-radius:12px;animation:up .3s ease both}
+.s-icon{font-size:54px;margin-bottom:14px;animation:bounce .5s ease .1s both}
+@keyframes bounce{from{transform:scale(.4);opacity:0} 70%{transform:scale(1.18)} to{transform:scale(1);opacity:1}}
+.s-title{font-family:var(--font-head);font-size:18px;font-weight:800;margin-bottom:6px}
+.s-sub{font-size:13px;color:var(--text2);margin-bottom:20px}
+
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border3);border-radius:2px}
+::-webkit-scrollbar-thumb:hover{background:var(--neon)}
+
+/* ══ PREVIEW MODAL ══ */
+#previewModal{position:fixed;inset:0;z-index:9000;background:rgba(0,0,0,.92);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);display:none;align-items:center;justify-content:center;padding:16px;}
+#previewModal.open{display:flex;}
+.pv-shell{width:100%;max-width:440px;background:var(--surface);border:1px solid rgba(0,240,255,.25);border-top:4px solid var(--neon);border-radius:16px;overflow:hidden;animation:up .25s cubic-bezier(.34,1.56,.64,1) both;max-height:90vh;display:flex;flex-direction:column;}
+.pv-head{padding:18px 20px 14px;background:linear-gradient(135deg,#060622,#0a0a30);border-bottom:1px solid var(--border2);flex-shrink:0;}
+.pv-title{font-family:var(--font-head);font-size:15px;font-weight:800;color:#fff;letter-spacing:1.5px;margin-bottom:2px;}
+.pv-title span{color:var(--neon);}
+.pv-sub{font-size:11px;color:var(--text3);}
+.pv-body{overflow-y:auto;padding:16px 20px;flex:1;}
+.pv-photo-row{display:flex;align-items:center;gap:14px;margin-bottom:16px;padding:12px 14px;background:var(--bg3);border-radius:10px;border:1px solid var(--border);}
+.pv-avatar{width:56px;height:56px;border-radius:10px;flex-shrink:0;border:2px solid rgba(0,240,255,.3);background:var(--bg2);display:flex;align-items:center;justify-content:center;overflow:hidden;}
+.pv-name-blk .pv-name{font-size:15px;font-weight:800;color:var(--text);letter-spacing:.5px;}
+.pv-name-blk .pv-roll{font-size:11px;color:var(--neon);font-weight:700;margin-top:2px;}
+.pv-name-blk .pv-gender-badge{display:inline-block;margin-top:4px;padding:2px 10px;border-radius:20px;font-size:10px;font-weight:800;letter-spacing:.5px;}
+.pv-gender-badge.male{background:rgba(0,240,255,.12);border:1px solid rgba(0,240,255,.3);color:var(--neon);}
+.pv-gender-badge.female{background:rgba(255,0,136,.10);border:1px solid rgba(255,0,136,.3);color:var(--neon3);}
+.pv-section{margin-bottom:14px;}
+.pv-sec-lbl{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--neon2);margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.pv-sec-lbl::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,rgba(204,0,255,.2),transparent);}
+.pv-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+.pv-item{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:8px 10px;}
+.pv-item .pi-lbl{font-size:10px;color:var(--text3);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:3px;}
+.pv-item .pi-val{font-size:13px;color:var(--text);font-weight:600;word-break:break-word;}
+.pv-item .pi-val.empty{color:var(--text4);font-style:italic;font-size:12px;}
+.pv-bus-highlight{background:rgba(0,240,255,.06);border:1px solid rgba(0,240,255,.2);border-radius:10px;padding:12px 14px;margin-bottom:14px;display:flex;align-items:center;gap:12px;}
+.pv-bus-icon{font-size:24px;flex-shrink:0;}
+.pv-bus-info .pv-bus-no{font-size:16px;font-weight:800;color:var(--neon);font-family:var(--font-head);}
+.pv-bus-info .pv-bus-brd{font-size:11px;color:var(--text2);margin-top:2px;}
+.pv-sig-row{margin-top:10px;padding:10px 12px;background:var(--bg3);border:1px solid var(--border);border-radius:8px;display:flex;align-items:center;gap:10px;}
+.pv-sig-row img{max-height:40px;border-radius:5px;background:#fff;padding:3px;border:1px solid var(--border2);}
+.pv-sig-lbl{font-size:11px;color:var(--text3);}
+.pv-sig-lbl strong{color:var(--green);display:block;font-size:12px;margin-bottom:1px;}
+.pv-footer{padding:14px 20px;background:var(--bg3);border-top:1px solid var(--border2);display:flex;gap:10px;flex-shrink:0;}
+.pv-footer .btn{flex:1;justify-content:center;}
+</style>
+<style>
+/* ══ PAGE LOADER ══ */
+#pageLoader {
+  position: fixed; inset: 0; z-index: 99999;
+  background: #020814;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+  overflow: hidden;
+}
+#pageLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+#pageLoader::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: ldGridScroll 6s linear infinite;
+}
+@keyframes ldGridScroll {
+  from { transform: perspective(600px) rotateX(20deg) translateY(0); }
+  to   { transform: perspective(600px) rotateX(20deg) translateY(40px); }
+}
+#pageLoader::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 50% 60%,
+    rgba(0,240,255,0.08) 0%, rgba(204,0,255,0.05) 40%, transparent 70%);
+  animation: ldGlowPulse 2s ease-in-out infinite alternate;
+}
+@keyframes ldGlowPulse {
+  from { opacity: 0.6; transform: scale(1); }
+  to   { opacity: 1; transform: scale(1.1); }
+}
+.ld-inner { position: relative; z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.ld-ring-wrap { position: relative; width: 96px; height: 96px; margin-bottom: 4px; }
+.ld-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #ff0088; border-right-color: #00f0ff;
+  border-bottom-color: #00ff77; border-left-color: #cc00ff;
+  animation: ldSpin 1s linear infinite;
+  box-shadow: 0 0 20px rgba(0,240,255,0.6), 0 0 50px rgba(204,0,255,0.2);
+}
+.ld-ring-mid {
+  position: absolute; inset: 12px; border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: #ffee00; border-bottom-color: #ff5500;
+  animation: ldSpin 1.6s linear infinite reverse; opacity: 0.8;
+}
+.ld-ring-inner {
+  position: absolute; inset: 24px; border-radius: 50%;
+  border: 2px solid transparent;
+  border-left-color: #00ff77; border-right-color: #cc00ff;
+  animation: ldSpin 0.7s linear infinite; opacity: 0.7;
+}
+.ld-icon {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  font-size: 26px; animation: ldIconPulse 1.5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px rgba(0,240,255,0.8));
+}
+@keyframes ldIconPulse {
+  from { transform: scale(0.9); } to { transform: scale(1.1); }
+}
+@keyframes ldSpin { to { transform: rotate(360deg); } }
+.ld-title {
+  font-family: var(--font-head, 'Orbitron', monospace);
+  font-size: 20px; font-weight: 900; letter-spacing: 6px; text-transform: uppercase;
+  background: linear-gradient(90deg, #ff0088, #00f0ff, #00ff77, #cc00ff, #ff0088);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: ldRainbow 3s linear infinite;
+}
+@keyframes ldRainbow { from { background-position: 0% 50%; } to { background-position: 300% 50%; } }
+.ld-sub {
+  font-family: var(--font-body, monospace); font-size: 9px; color: rgba(0,240,255,0.5);
+  letter-spacing: 4px; text-transform: uppercase; animation: ldBlink 1.8s ease-in-out infinite;
+}
+@keyframes ldBlink { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+.ld-bar-wrap { width: 180px; height: 3px; background: rgba(0,240,255,0.08); border-radius: 3px; overflow: hidden; }
+.ld-bar {
+  height: 100%; width: 0%; border-radius: 3px;
+  background: linear-gradient(90deg, #ff0088, #00f0ff, #00ff77, #cc00ff);
+  background-size: 300% 100%; animation: ldRainbow 2s linear infinite;
+  box-shadow: 0 0 14px rgba(0,240,255,0.8); transition: width 0.15s ease;
+}
+.ld-pct { font-family: var(--font-head, monospace); font-size: 11px; font-weight: 700; color: rgba(0,240,255,0.6); letter-spacing: 2px; }
+.ld-particle { position: absolute; border-radius: 50%; pointer-events: none; animation: ldFloat linear infinite; }
+@keyframes ldFloat {
+  0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+  10%  { opacity: 1; } 90% { opacity: 1; }
+  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+.ld-scanline {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,240,255,0.5), transparent);
+  animation: ldScan 2.5s ease-in-out infinite; pointer-events: none; z-index: 3;
+}
+@keyframes ldScan {
+  0% { top: -2px; opacity: 0; } 5% { opacity: 1; }
+  95% { opacity: 1; } 100% { top: 100%; opacity: 0; }
+}
+</style>
+<style>
+/* Footer: desktop only */
+@media (max-width: 768px) {
+  #siteFooter { display: none !important; }
+}
+</style>
+</head>
+<body>
+<div id="pageLoader">
+  <div class="ld-scanline"></div>
+  <div class="ld-inner">
+    <div class="ld-ring-wrap">
+      <div class="ld-ring"></div><div class="ld-ring-mid"></div><div class="ld-ring-inner"></div>
+      <div class="ld-icon">📋</div>
+    </div>
+    <div class="ld-title">REGISTER</div>
+    <div class="ld-sub">BUS PASS SYSTEM</div>
+    <div class="ld-bar-wrap"><div class="ld-bar" id="ldBar"></div></div>
+    <div class="ld-pct" id="ldPct">0%</div>
+  </div>
+</div>
+<script>
+(function(){
+  var ld=document.getElementById("pageLoader");
+  var cls=["#00f0ff","#cc00ff","#00ff77","#ff0088","#ffee00"];
+  for(var i=0;i<18;i++){
+    var p=document.createElement("div");p.className="ld-particle";
+    var sz=Math.random()*5+2,lf=Math.random()*100,du=Math.random()*6+4,dl=Math.random()*-8;
+    var c=cls[Math.floor(Math.random()*cls.length)];
+    p.style.cssText="width:"+sz+"px;height:"+sz+"px;left:"+lf+"%;background:"+c
+      +";box-shadow:0 0 "+(sz*3)+"px "+c+";animation-duration:"+du+"s;animation-delay:"+dl+"s;opacity:0;";
+    ld.insertBefore(p,ld.firstChild);
+  }
+  var pct=0,li=setInterval(function(){
+    pct=Math.min(100,pct+Math.random()*18+3);
+    var e=document.getElementById("ldPct"),b=document.getElementById("ldBar");
+    if(e)e.textContent=Math.floor(pct)+"%";
+    if(b)b.style.width=Math.floor(pct)+"%";
+    if(pct>=100){clearInterval(li);setTimeout(function(){
+      var l=document.getElementById("pageLoader");if(l)l.classList.add("hide");
+    },200);}
+  },55);
+})();
+</script>
+
+
+
+
+<script>window.addEventListener('load', function(){ gfOpen(); });</script>
+
+<!-- MODAL -->
+<div id="gfOverlay" onclick="if(event.target===this)gfClose()">
+<div class="shell" onclick="event.stopPropagation()">
+
+  <!-- HEADER -->
+  <div class="hdr" style="position:relative">
+    <button class="x-btn" onclick="gfClose()">✕</button>
+    <div class="form-title">STUDENT <span>REGISTRATION</span></div>
+    <div class="form-desc" id="gfDesc">Fill in all details below to register a student.</div>
+    <div class="prog-track"><div class="prog-fill" id="gfProg" style="width:100%"></div></div>
+  </div>
+
+  <!-- STEP 1: PERSONAL -->
+  <div class="card" id="s1">
+    <div class="sec-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>Personal Information</div>
+    <div class="q">
+      <label class="lbl">Student Photo <span class="hint">optional</span></label>
+      <div class="photo-zone">
+        <div class="p-thumb" id="pThumb" onclick="document.getElementById('pFile').click()">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3d4d80" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+        </div>
+        <div>
+          <button class="pbtn" onclick="document.getElementById('pFile').click()"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>Upload Photo</button>
+          <button class="pbtn r" style="margin-left:6px" onclick="clearPhoto()">✕ Remove</button>
+          <div style="font-size:10px;color:var(--text3);margin-top:5px">Max 10 MB · JPG / PNG</div>
+        </div>
+        <input type="file" id="pFile" accept="image/*" style="display:none" onchange="handlePhoto(event)">
+      </div>
+    </div>
+    <div class="q">
+      <label class="lbl">Full Name <span class="req">*</span></label>
+      <input type="text" class="inp" id="f_name" placeholder="Enter student's full name" autocomplete="off"/>
+      <div class="err-msg" id="e_name">⚠ Please enter the student's name</div>
+    </div>
+    <div class="g2">
+      <div class="q" style="margin-bottom:0"><label class="lbl">Roll Number</label><input type="text" class="inp" id="f_roll" placeholder="e.g. CSE001" autocomplete="off"/></div>
+      <div class="q" style="margin-bottom:0"><label class="lbl">Register Number</label><input type="text" class="inp" id="f_reg" placeholder="e.g. REG123456" autocomplete="off"/></div>
+    </div>
+    <div style="margin-top:14px"></div>
+    <div class="q">
+      <label class="lbl">Gender <span class="req">*</span></label>
+      <div class="chips">
+        <label class="chip" id="cm" onclick="pickG('Male')"><input type="radio" name="g"><span>👦 Male</span></label>
+        <label class="chip" id="cf" onclick="pickG('Female')"><input type="radio" name="g"><span>👧 Female</span></label>
+      </div>
+      <div class="err-msg" id="e_g">⚠ Please select gender</div>
+    </div>
+    <div class="q" style="margin-bottom:0">
+      <label class="lbl">Phone Number <span class="hint">parent / student</span></label>
+      <input type="tel" class="inp" id="f_ph" placeholder="Enter 10-digit mobile number" maxlength="12"/>
+    </div>
+  </div>
+
+  <!-- STEP 2: ACADEMIC -->
+  <div class="card" id="s2">
+    <div class="sec-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>Academic Details</div>
+    <div class="q">
+      <label class="lbl">College / Institution</label>
+      <select class="inp" id="f_col"><option value="">— Select College —</option></select>
+    </div>
+    <div class="g2">
+      <div class="q" style="margin-bottom:0">
+        <label class="lbl">Department</label>
+        <select class="inp" id="f_dept"><option value="">— Select Dept —</option></select>
+      </div>
+      <div class="q" style="margin-bottom:0">
+        <label class="lbl">Year of Study</label>
+        <select class="inp" id="f_yr"><option value="">— Select Year —</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option></select>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: BUS & PASS -->
+  <div class="card" id="s3">
+    <div class="sec-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>Bus & Pass Details</div>
+    <div class="q">
+      <label class="lbl">Bus Number <span class="req">*</span></label>
+      <select class="inp" id="f_bus" onchange="gfUpdateBoardingPts(this.value)"><option value="">— Select Bus —</option></select>
+      <div class="err-msg" id="e_bus">⚠ Please select a bus</div>
+    </div>
+    <div class="q">
+      <label class="lbl">Boarding Point / Stop</label>
+      <select class="inp" id="f_brd"><option value="">— Select Boarding Point —</option></select>
+    </div>
+
+  </div>
+
+  <!-- STEP 4: SIGNATURE -->
+  <div class="card" id="s4">
+    <div class="sec-title"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>Student Signature</div>
+
+    <div class="sig-badge" id="sigBadge">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      Signature captured ✓
+    </div>
+
+    <!-- Tabs -->
+    <div class="sig-tabs">
+      <button class="sig-tab on" id="stDraw" onclick="sigTab('draw')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+        ✏️ Draw Signature
+      </button>
+      <button class="sig-tab" id="stUp" onclick="sigTab('upload')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        📁 Upload Image
+      </button>
+    </div>
+
+    <!-- Draw Pane -->
+    <div id="spDraw">
+      <div class="canvas-wrap" id="cWrap">
+        <canvas id="sigC" height="190"></canvas>
+        <div class="sig-ph" id="sigPH">
+          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="1.5"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+          Sign here with mouse or finger
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:8px">
+        <button class="clr-btn" onclick="sigClr()">
+          <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+          Clear
+        </button>
+      </div>
+    </div>
+
+    <!-- Upload Pane -->
+    <div id="spUp" style="display:none">
+      <div class="sig-upload" id="sigUZone"
+        onclick="document.getElementById('sigUFile').click()"
+        ondragover="event.preventDefault();this.classList.add('drag')"
+        ondragleave="this.classList.remove('drag')"
+        ondrop="sigUpDrop(event)">
+        <div class="ui">🖊</div>
+        <div class="ut">Drop signature image here or click to browse</div>
+        <div class="us">PNG / JPG — Max 5 MB — White or transparent background preferred</div>
+        <input type="file" id="sigUFile" accept="image/*" style="display:none" onchange="sigUpFile(event)">
+      </div>
+      <div class="sig-prev" id="sigUPrev">
+        <img id="sigUImg" src="" alt="sig"/>
+        <div class="sig-prev-info"><strong>✅ Signature loaded</strong><span id="sigUName"></span></div>
+        <button class="pbtn r" style="margin-left:auto" onclick="sigUClr()">✕</button>
+      </div>
+    </div>
+
+    <div class="skip-note">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="var(--text3)" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+      Signature is <strong style="color:var(--text2);margin:0 3px">optional</strong> — skip &amp; add later via Sign Collect.
+    </div>
+  </div>
+
+  <!-- STEP 5: REVIEW (hidden — shown only inside preview modal) -->
+  <div id="s5" style="display:none!important">
+    <div id="rvBody"></div>
+  </div>
+
+  <!-- SUCCESS -->
+  <div id="sucCard" style="display:none">
+    <div class="success-card">
+      <div class="s-icon">✅</div>
+      <div class="s-title" style="color:var(--green)">Student Registered!</div>
+      <div class="s-sub" id="sucMsg"></div>
+      <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
+        <button class="btn btn-nx" onclick="editLastStudent()">✏ Edit</button>
+        <button class="btn btn-bk" style="border:1px solid var(--border2)!important" onclick="gfClose()">Close</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- NAV -->
+  <div class="nav-row" id="navRow">
+    <button class="btn btn-cx" onclick="gfClose()" style="border:1px solid var(--border)!important">✕ Cancel</button>
+    <div style="flex:1"></div>
+    <button class="btn btn-sub" id="bSub" onclick="openPv()">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+      Add Student
+    </button>
+  </div>
+
+</div>
+</div>
+
+<!-- ══ PREVIEW MODAL ══ -->
+<div id="previewModal">
+  <div class="pv-shell">
+    <div class="pv-head">
+      <div class="pv-title">PREVIEW <span>STUDENT</span></div>
+      <div class="pv-sub">Review details before registering</div>
+    </div>
+    <div class="pv-body" id="pvBody"></div>
+    <div class="pv-footer">
+      <button class="btn btn-bk" style="border:1px solid var(--border2)!important" onclick="closePv()">✕ Edit</button>
+      <button class="btn btn-sub" onclick="confirmSubmit()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+        Confirm & Register
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ── STATE ── */
+var mode='manual',step=1,photoB64='',gender='',csvData=null;
+var curSigTab='draw',sigUpB64='',penCol='#000',penSz=2;
+var drawing=false,lastX=0,lastY=0,SC,SX;
+var TOTAL=5;
+
+/* ── OPEN/CLOSE ── */
+function gfOpen(){
+  reset();
+  document.getElementById('gfOverlay').classList.add('open');
+  document.body.style.overflow='hidden';
+  gfPopulateDropdowns();
+  showAllSteps();
+  setTimeout(sigInit,80);
+}
+function gfClose(){document.getElementById('gfOverlay').classList.remove('open');document.body.style.overflow='';}
+function reset(){
+  mode='manual';step=1;photoB64='';gender='';csvData=null;sigUpB64='';curSigTab='draw';
+  ['f_name','f_roll','f_reg','f_ph','f_col','f_dept','f_yr','f_bus','f_brd'].forEach(id=>{var e=document.getElementById(id);if(e)e.value='';});
+  gender='';
+  document.getElementById('cm').className='chip';
+  document.getElementById('cf').className='chip';
+  clearPhoto();sigRstAll();
+  document.querySelectorAll('.inp.err').forEach(e=>e.classList.remove('err'));
+  document.querySelectorAll('.err-msg.show').forEach(e=>e.classList.remove('show'));
+  document.getElementById('sucCard').style.display='none';
+}
+
+function showAllSteps(){
+  for(var i=1;i<=5;i++){var e=document.getElementById('s'+i);if(e)e.style.display=i===5?'none':'block';}
+  document.getElementById('sucCard').style.display='none';
+  document.getElementById('navRow').style.display='flex';
+}
+
+function attachReviewListeners(){}
+
+/* ── MODE ── */
+function setMode(m){mode=m;document.getElementById('btnM').classList.toggle('on',m==='manual');document.getElementById('btnC').classList.toggle('on',m==='csv');}
+
+/* ── SHOW STEP (kept as no-op for edit compat) ── */
+function show(s){step=s;showAllSteps();}
+function setH(){}
+function dots(){}
+
+/* ── NAVIGATE (no-op in single-page mode) ── */
+function goNext(){}
+function goPrev(){}
+var _show=show;
+
+
+/* ── VALIDATE ── */
+function validate(s){
+  var ok=true;
+  var n=(document.getElementById('f_name').value||'').trim();
+  if(!n){serr('f_name','e_name',true);ok=false;}else serr('f_name','e_name',false);
+  if(!gender){document.getElementById('e_g').classList.add('show');ok=false;}
+  else document.getElementById('e_g').classList.remove('show');
+  var b=(document.getElementById('f_bus').value||'').trim();
+  if(!b){serr('f_bus','e_bus',true);ok=false;}else serr('f_bus','e_bus',false);
+  return ok;
+}
+function serr(i,e,on){document.getElementById(i).classList.toggle('err',on);document.getElementById(e).classList.toggle('show',on);}
+
+/* ── PERSONAL ── */
+function pickG(g){
+  gender=g;
+  document.getElementById('cm').className='chip'+(g==='Male'?' sc':'');
+  document.getElementById('cf').className='chip'+(g==='Female'?' sp':'');
+  document.getElementById('e_g').classList.remove('show');
+  buildRv();
+}
+function handlePhoto(e){
+  var f=e.target.files[0];if(!f)return;
+  var r=new FileReader();
+  r.onload=ev=>{photoB64=ev.target.result;document.getElementById('pThumb').innerHTML='<img src="'+photoB64+'" style="width:72px;height:72px;object-fit:cover"/>';buildRv();};
+  r.readAsDataURL(f);
+}
+function clearPhoto(){
+  photoB64='';
+  document.getElementById('pThumb').innerHTML='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="#3d4d80" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+}
+
+/* ── TIMING (removed UI — stubs kept for compatibility) ── */
+function applyP(m){}
+function updV(){}
+function today(){return new Date().toLocaleDateString('en-CA')}
+function addM(d,n){var dt=new Date(d);dt.setMonth(dt.getMonth()+n);return dt.toLocaleDateString('en-CA')}
+
+/* ════════════════════════
+   SIGNATURE PAD
+════════════════════════ */
+function sigInit(){
+  SC=document.getElementById('sigC');if(!SC)return;
+  var w=document.getElementById('cWrap');
+  // Guard: if overlay not yet laid out, clientWidth may be 0
+  var cw=w.clientWidth||w.offsetWidth||580;
+  if(cw<10)cw=580;
+  SC.width=cw;SC.height=190;
+  SX=SC.getContext('2d',{willReadFrequently:true});
+  SX.fillStyle='#fff';SX.fillRect(0,0,SC.width,SC.height);
+  SX.strokeStyle=penCol;SX.lineWidth=penSz;SX.lineCap='round';SX.lineJoin='round';
+
+  // Works for both MouseEvent (clientX/Y) and Touch object (clientX/Y)
+  function pt(src){
+    var r=SC.getBoundingClientRect();
+    var cx=src.clientX!==undefined?src.clientX:(src.pageX-window.pageXOffset);
+    var cy=src.clientY!==undefined?src.clientY:(src.pageY-window.pageYOffset);
+    return{x:(cx-r.left)*(SC.width/r.width),y:(cy-r.top)*(SC.height/r.height)};
+  }
+  function drw(p){SX.beginPath();SX.moveTo(lastX,lastY);SX.lineTo(p.x,p.y);SX.stroke();lastX=p.x;lastY=p.y;document.getElementById('sigPH').classList.add('hid');document.getElementById('sigBadge').classList.add('show');}
+
+  SC.onmousedown=function(e){drawing=true;var p=pt(e);lastX=p.x;lastY=p.y;w.classList.add('drawing');};
+  SC.onmousemove=function(e){if(!drawing)return;drw(pt(e));};
+  SC.onmouseup=SC.onmouseleave=function(){drawing=false;w.classList.remove('drawing');};
+  // Use capture:false and passive:false; stopPropagation prevents page scroll while drawing
+  SC.addEventListener('touchstart',function(e){if(e.cancelable){e.preventDefault();e.stopPropagation();}drawing=true;var p=pt(e.touches[0]);lastX=p.x;lastY=p.y;w.classList.add('drawing');},{passive:false});
+  SC.addEventListener('touchmove', function(e){if(e.cancelable){e.preventDefault();e.stopPropagation();}if(!drawing)return;drw(pt(e.touches[0]));},{passive:false});
+  SC.addEventListener('touchend',  function(e){if(e.cancelable){e.preventDefault();e.stopPropagation();}drawing=false;w.classList.remove('drawing');},{passive:false});
+}
+function sigTab(t){
+  curSigTab=t;
+  document.getElementById('spDraw').style.display=t==='draw'?'block':'none';
+  document.getElementById('spUp').style.display=t==='upload'?'block':'none';
+  document.getElementById('stDraw').classList.toggle('on',t==='draw');
+  document.getElementById('stUp').classList.toggle('on',t==='upload');
+  if(t==='draw')setTimeout(sigInit,60);
+}
+function sigClr(){
+  if(!SX||!SC)return;
+  SX.clearRect(0,0,SC.width,SC.height);SX.fillStyle='#fff';SX.fillRect(0,0,SC.width,SC.height);
+  document.getElementById('sigPH').classList.remove('hid');
+  // Only hide badge if no upload
+  if(!sigUpB64)document.getElementById('sigBadge').classList.remove('show');
+}
+function setPSz(sz,btn){penSz=sz;if(SX)SX.lineWidth=sz;document.querySelectorAll('.pen-btn').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');}
+function setPC(c,btn){penCol=c;if(SX)SX.strokeStyle=c;document.querySelectorAll('.col-btn').forEach(b=>b.classList.remove('on'));if(btn)btn.classList.add('on');}
+function sigBlank(){
+  if(!SC||!SX)return true;
+  var d=SX.getImageData(0,0,SC.width,SC.height).data;
+  for(var i=0;i<d.length;i+=4){if(d[i]<250||d[i+1]<250||d[i+2]<250)return false;}
+  return true;
+}
+function getSigUrl(){
+  if(curSigTab==='upload')return sigUpB64||'';
+  if(!SC||sigBlank())return'';
+  var t=document.createElement('canvas');t.width=SC.width;t.height=SC.height;
+  var tc=t.getContext('2d');tc.drawImage(SC,0,0);
+  var id=tc.getImageData(0,0,t.width,t.height),d=id.data;
+  for(var i=0;i<d.length;i+=4){if(d[i]>240&&d[i+1]>240&&d[i+2]>240)d[i+3]=0;}
+  tc.putImageData(id,0,0);
+  return t.toDataURL('image/png');
+}
+// Upload
+function sigUpDrop(e){e.preventDefault();document.getElementById('sigUZone').classList.remove('drag');var f=e.dataTransfer.files[0];if(f)sigRead(f);}
+function sigUpFile(e){var f=e.target.files[0];if(f)sigRead(f);}
+function sigRead(file){
+  if(file.size>5*1024*1024)return;
+  var r=new FileReader();
+  r.onload=ev=>{
+    sigUpB64=ev.target.result;
+    document.getElementById('sigUImg').src=sigUpB64;
+    document.getElementById('sigUName').textContent=file.name;
+    document.getElementById('sigUPrev').style.display='flex';
+    document.getElementById('sigBadge').classList.add('show');
+  };
+  r.readAsDataURL(file);
+}
+function sigUClr(){sigUpB64='';document.getElementById('sigUPrev').style.display='none';if(!getSigUrl())document.getElementById('sigBadge').classList.remove('show');var f=document.getElementById('sigUFile');if(f)f.value='';}
+function sigRstAll(){
+  curSigTab='draw';sigUpB64='';
+  document.getElementById('spDraw').style.display='block';
+  document.getElementById('spUp').style.display='none';
+  document.getElementById('stDraw').classList.add('on');
+  document.getElementById('stUp').classList.remove('on');
+  sigClr();sigUClr();
+  document.getElementById('sigBadge').classList.remove('show');
+}
+
+/* ── REVIEW ── */
+function buildRv(){
+  var d=getData();var sig=getSigUrl();
+  var el=document.getElementById('rvBody');
+  if(!el)return;
+
+  function rv(l,v,highlight){
+    var empty=!v;
+    var valHtml=empty
+      ?'<span style="color:var(--text4);font-style:italic;font-size:12px">—</span>'
+      :'<span style="color:'+(highlight?'var(--neon)':'var(--text)')+';font-weight:700">'+esc(v)+'</span>';
+    return '<div class="rv-row"><span class="rl">'+l+'</span><span class="rv">'+valHtml+'</span></div>';
+  }
+
+  var phHtml=d.photo?'<div style="text-align:center;margin-bottom:14px"><img src="'+d.photo+'" style="width:64px;height:64px;border-radius:12px;object-fit:cover;border:2px solid rgba(204,0,255,.4)"/></div>':'';
+  var sigHtml=sig
+    ?'<div style="margin:10px 0;padding:10px 12px;background:var(--bg2);border:1px solid rgba(0,255,119,.2);border-radius:9px;display:flex;align-items:center;gap:8px"><img src="'+sig+'" style="max-height:40px;background:#fff;border-radius:5px;padding:3px;border:1px solid var(--border2)"/><span style="font-size:11px;color:var(--green);font-weight:700">✍ Signature captured</span></div>'
+    :'<div style="margin:10px 0;font-size:12px;color:var(--text3);padding:10px;background:var(--bg3);border-radius:8px;border:1px solid var(--border);display:flex;align-items:center;gap:6px">⚪ No signature — can be added later via Sign Collect</div>';
+
+  el.innerHTML=phHtml
+    +rv('Full Name',d.name)
+    +rv('Roll No',d.roll)
+    +rv('Reg No',d.reg)
+    +rv('Gender',d.gender)
+    +rv('Phone',d.ph)
+    +rv('College',d.col)
+    +rv('Department',d.dept)
+    +rv('Year',d.yr)
+    +rv('Bus No',d.bus,true)
+    +rv('Boarding At',d.brd)
+    +sigHtml;
+}
+function getData(){
+  return{name:(document.getElementById('f_name').value||'').trim(),roll:(document.getElementById('f_roll').value||'').trim(),reg:(document.getElementById('f_reg').value||'').trim(),gender:gender,ph:(document.getElementById('f_ph').value||'').trim(),col:(document.getElementById('f_col').value||'').trim(),dept:(document.getElementById('f_dept').value||'').trim(),yr:(document.getElementById('f_yr').value||'').trim(),bus:(document.getElementById('f_bus').value||'').trim(),brd:(document.getElementById('f_brd').value||'').trim(),pt:'',fr:'',to:'',photo:photoB64};
+}
+
+/* ── STORAGE HELPERS ── */
+var GF_KEY='bus_students';
+var lastStudentId='';
+function gfGetStudents(){try{return JSON.parse(localStorage.getItem(GF_KEY)||'[]');}catch(e){return[];}}
+function gfSaveStudents(arr){try{localStorage.setItem(GF_KEY,JSON.stringify(arr));}catch(e){alert('Storage full!');}}
+function gfUid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,7);}
+
+/* ── PREVIEW MODAL ── */
+function openPv(){
+  if(!validate())return;
+  var d=getData();
+  var sig=getSigUrl();
+
+  var photoHtml=d.photo
+    ?'<img src="'+d.photo+'" style="width:56px;height:56px;object-fit:cover"/>'
+    :'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#3d4d80" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+  var gClass=d.gender==='Female'?'female':'male';
+  var gLabel=d.gender||'—';
+
+  var sigHtml=sig
+    ?'<div class="pv-sig-row"><img src="'+sig+'" alt="sig"/><div class="pv-sig-lbl"><strong>✍ Signature captured</strong>Will be saved with student</div></div>'
+    :'<div class="pv-sig-row"><div style="font-size:18px">⚪</div><div class="pv-sig-lbl"><strong style="color:var(--text3)">No signature</strong>Can be added later via Sign Collect</div></div>';
+
+  function pv(l,v){
+    var empty=!v||v==='—';
+    return '<div class="pv-item"><div class="pi-lbl">'+l+'</div><div class="pi-val'+(empty?' empty':'')+'">'+esc(v||'—')+'</div></div>';
+  }
+
+  document.getElementById('pvBody').innerHTML=
+    '<div class="pv-photo-row">'
+      +'<div class="pv-avatar">'+photoHtml+'</div>'
+      +'<div class="pv-name-blk">'
+        +'<div class="pv-name">'+esc(d.name||'—')+'</div>'
+        +'<div class="pv-roll">'+esc(d.roll||'—')+'</div>'
+        +(d.gender?'<div class="pv-gender-badge '+gClass+'">'+gLabel+'</div>':'')
+      +'</div>'
+    +'</div>'
+
+    +'<div class="pv-bus-highlight">'
+      +'<div class="pv-bus-icon">🚌</div>'
+      +'<div class="pv-bus-info">'
+        +'<div class="pv-bus-no">Bus '+esc(d.bus||'—')+'</div>'
+        +'<div class="pv-bus-brd">📍 '+esc(d.brd||'Boarding point not set')+'</div>'
+      +'</div>'
+    +'</div>'
+
+    +'<div class="pv-section">'
+      +'<div class="pv-sec-lbl">📋 Personal Info</div>'
+      +'<div class="pv-grid">'
+        +pv('Reg No',d.reg)
+        +pv('Phone',d.ph)
+      +'</div>'
+    +'</div>'
+
+    +'<div class="pv-section">'
+      +'<div class="pv-sec-lbl">🏫 Academic</div>'
+      +'<div class="pv-grid">'
+        +pv('College',d.col)
+        +pv('Department',d.dept)
+        +pv('Year',d.yr)
+      +'</div>'
+    +'</div>'
+
+    +sigHtml;
+
+  document.getElementById('previewModal').classList.add('open');
+}
+function closePv(){
+  document.getElementById('previewModal').classList.remove('open');
+}
+function confirmSubmit(){
+  closePv();
+  submit();
+}
+
+/* ── SUBMIT ── */
+function submit(){
+  if(!validate())return;
+  var d=getData();
+  var sig=getSigUrl();
+
+  var student={
+    id:gfUid(),name:d.name,gender:d.gender,phone:d.ph,photo:d.photo||'',
+    rollNo:d.roll,regNo:d.reg,college:d.col,dept:d.dept,year:d.yr,
+    busNo:d.bus,boardingAt:d.brd,passType:d.pt,periodFrom:d.fr,periodTo:d.to,
+    signature:sig,signedAt:sig?new Date().toISOString():'',
+    feePaid:false,active:true,
+    scannedAt:new Date().toISOString(),createdAt:new Date().toISOString()
+  };
+  var students=gfGetStudents();
+  students.push(student);
+  gfSaveStudents(students);
+  lastStudentId=student.id;
+
+  try{if(window.opener&&window.opener.renderTable)window.opener.renderTable();}catch(e){}
+  try{if(window.opener&&window.opener.renderStats)window.opener.renderStats();}catch(e){}
+  try{window.parent.postMessage({type:'gf_student_added',student:student},'*');}catch(e){}
+  try{if(window.opener)window.opener.postMessage({type:'gf_student_added',student:student},'*');}catch(e){}
+  // BroadcastChannel: instant sync to any open students.html tab
+  try{
+    if(typeof BroadcastChannel!=='undefined'){
+      var _bc=new BroadcastChannel('bus_student_form_sync');
+      _bc.postMessage({type:'gf_student_added',student:student});
+      setTimeout(function(){try{_bc.close();}catch(e){}},500);
+    }
+  }catch(e){}
+
+  for(var i=1;i<=5;i++){var e=document.getElementById('s'+i);if(e)e.style.display='none';}
+  document.getElementById('navRow').style.display='none';
+  document.getElementById('sucCard').style.display='block';
+  document.getElementById('gfDesc').textContent='Student registered successfully!';
+  var sigNote=sig?' · Signature saved ✍':' · No signature (add later)';
+  document.getElementById('sucMsg').textContent='"'+d.name+'" added to '+d.bus+sigNote+'.';
+}
+
+/* ── EDIT LAST STUDENT ── */
+function editLastStudent(){
+  var students=gfGetStudents();
+  var idx=students.findIndex(function(s){return s.id===lastStudentId;});
+  if(idx===-1){reset();showAllSteps();return;}
+  var s=students[idx];
+
+  // Remove from storage so re-submit saves fresh
+  students.splice(idx,1);
+  gfSaveStudents(students);
+
+  // Reset form then populate fields
+  reset();
+  gfPopulateDropdowns();
+
+  // Personal
+  var setV=function(id,v){var e=document.getElementById(id);if(e)e.value=v||'';};
+  setV('f_name',s.name);setV('f_roll',s.rollNo);setV('f_reg',s.regNo);setV('f_ph',s.phone);
+  if(s.gender)pickG(s.gender);
+  if(s.photo){photoB64=s.photo;document.getElementById('pThumb').innerHTML='<img src="'+s.photo+'" style="width:72px;height:72px;object-fit:cover"/>';}
+
+  // Academic
+  setV('f_col',s.college);setV('f_dept',s.dept);setV('f_yr',s.year);
+
+  // Bus & Pass
+  setV('f_bus',s.busNo);
+  if(s.busNo)gfUpdateBoardingPts(s.busNo);
+  setV('f_brd',s.boardingAt);setV('f_pt',s.passType);
+
+  // Signature
+  if(s.signature){sigUpB64=s.signature;}
+
+  document.getElementById('sucCard').style.display='none';
+  document.getElementById('navRow').style.display='flex';
+  showAllSteps();
+  setTimeout(sigInit,80);
+}
+function addAnother(){reset();showAllSteps();setTimeout(sigInit,80);}
+
+/* ── CSV ── */
+function csvDrp(e){e.preventDefault();document.getElementById('csvDrop').classList.remove('drag');var f=e.dataTransfer.files[0];if(f)csvLoad(f);}
+function csvFl(e){var f=e.target.files[0];if(f)csvLoad(f);}
+function csvLoad(file){var r=new FileReader();r.onload=ev=>csvParse(ev.target.result,file.name);r.readAsText(file,'UTF-8');}
+function csvParse(text,fname){
+  text=text.replace(/^\uFEFF/,'');
+  var lines=text.split(/\r?\n/).filter(l=>l.trim());
+  if(lines.length<2){alert('CSV needs at least 2 rows');return;}
+  function sp(l){var out=[],cur='',q=false;for(var i=0;i<l.length;i++){var c=l[i];if(c==='"')q=!q;else if(c===','&&!q){out.push(cur.trim());cur='';}else cur+=c;}out.push(cur.trim());return out;}
+  var hdr=sp(lines[0]),rows=lines.slice(1).map(sp).filter(r=>r.some(c=>c));
+  csvData={hdr,rows};
+  document.getElementById('csvDT').textContent='✅ '+fname+' ('+rows.length+' rows)';
+  var st=document.getElementById('csvSt');st.style.display='block';st.innerHTML='<span class="csv-st ok">✓ '+rows.length+' students · '+hdr.length+' columns</span>';
+  var show8=rows.slice(0,8);
+  document.getElementById('csvTbl').innerHTML='<thead><tr>'+hdr.map(h=>'<th>'+esc(h)+'</th>').join('')+'</tr></thead><tbody>'+show8.map(r=>'<tr>'+hdr.map((_,i)=>'<td>'+esc((r[i]||'').trim())+'</td>').join('')+'</tr>').join('')+(rows.length>8?'<tr><td colspan="'+hdr.length+'" style="text-align:center;color:#3d4d80;font-style:italic;padding:8px">… and '+(rows.length-8)+' more rows</td></tr>':'')+' </tbody>';
+  document.getElementById('csvPv').style.display='block';
+  document.getElementById('bCsvImp').style.display='inline-flex';
+}
+function csvRun(){
+  if(!csvData)return;
+  var rep=document.querySelector('input[name="im"]:checked').value==='replace';
+  if(rep&&!confirm('Replace all existing students?'))return;
+
+  // Map CSV headers to student fields
+  var hdr=csvData.hdr.map(function(h){return h.toLowerCase().trim();});
+  function col(names){
+    for(var i=0;i<names.length;i++){
+      var idx=hdr.findIndex(function(h){return h.includes(names[i]);});
+      if(idx>=0)return idx;
+    }return -1;
+  }
+  var ci={
+    name:col(['name']),roll:col(['roll']),reg:col(['reg']),
+    college:col(['college']),dept:col(['dept','department']),year:col(['year']),
+    gender:col(['gender']),bus:col(['bus']),brd:col(['boarding']),
+    pt:col(['pass type','passtype']),fr:col(['from','period from']),
+    to:col(['to','period to']),ph:col(['phone','mobile'])
+  };
+  function v(row,i){return i>=0?(row[i]||'').trim():'';}
+
+  var newStudents=csvData.rows.map(function(row){
+    return{
+      id:gfUid(),name:v(row,ci.name),gender:v(row,ci.gender),phone:v(row,ci.ph),photo:'',
+      rollNo:v(row,ci.roll),regNo:v(row,ci.reg),college:v(row,ci.college),
+      dept:v(row,ci.dept),year:v(row,ci.year),busNo:v(row,ci.bus),
+      boardingAt:v(row,ci.brd),passType:v(row,ci.pt),periodFrom:v(row,ci.fr),periodTo:v(row,ci.to),
+      signature:'',signedAt:'',feePaid:false,active:true,
+      scannedAt:new Date().toISOString(),createdAt:new Date().toISOString()
+    };
+  }).filter(function(s){return s.name;});
+
+  var existing=rep?[]:gfGetStudents();
+  gfSaveStudents(existing.concat(newStudents));
+
+  // Sync opener
+  try{if(window.opener&&window.opener.renderTable)window.opener.renderTable();}catch(e){}
+  try{if(window.opener&&window.opener.renderStats)window.opener.renderStats();}catch(e){}
+  try{window.parent.postMessage({type:'gf_csv_imported',count:newStudents.length},'*');}catch(e){}
+  try{if(window.opener)window.opener.postMessage({type:'gf_students_changed',count:newStudents.length},'*');}catch(e){}
+  // BroadcastChannel: instant sync to any open students.html tab
+  try{
+    if(typeof BroadcastChannel!=='undefined'){
+      var _bc2=new BroadcastChannel('bus_student_form_sync');
+      _bc2.postMessage({type:'gf_students_changed',count:newStudents.length});
+      setTimeout(function(){try{_bc2.close();}catch(e){}},500);
+    }
+  }catch(e){}
+
+  document.getElementById('csvPnl').style.display='none';
+  document.getElementById('csvSuc').style.display='block';
+  document.getElementById('navRow').style.display='none';
+  document.getElementById('gfProg').style.width='100%';
+  document.getElementById('gfDesc').textContent='Import complete!';
+  document.getElementById('csvSucMsg').textContent=newStudents.length+' students imported'+(rep?' (replaced existing)':' (appended)')+'.';
+}
+function csvRst(){
+  csvData=null;
+  document.getElementById('csvDT').textContent='Drop CSV file here or click to browse';
+  document.getElementById('csvSt').style.display='none';
+  document.getElementById('csvPv').style.display='none';
+  document.getElementById('csvSuc').style.display='none';
+  document.getElementById('bCsvImp').style.display='none';
+  var f=document.getElementById('csvF');if(f)f.value='';
+}
+function dlTpl(){
+  var b=new Blob([['Name,Roll No,Reg No,College,Dept,Year,Gender,Bus No,Boarding At,Pass Type,Period From,Period To,Phone','Arjun Kumar,CSE001,REG123,Mahendra College,CSE,1st Year,Male,Bus 1 — Salem,Town Bus Stand,Monthly,2026-01-01,2026-06-30,9876543210','Priya Devi,ECE002,REG456,Mahendra College,ECE,2nd Year,Female,Bus 2 — Namakkal,Market Junction,Semester,2026-01-01,2026-06-30,9123456789'].join('\n')],{type:'text/csv'});
+  var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='students_template.csv';a.click();
+}
+
+/* ── CONFIG-DRIVEN DROPDOWNS ── */
+function gfGetLS(key,fallback){try{return JSON.parse(localStorage.getItem(key)||'null')||fallback;}catch(e){return fallback;}}
+function gfEscOpt(s){return(s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+
+function gfPopulateDropdowns(){
+  // Colleges
+  var colleges=gfGetLS('bus_colleges',[]);
+  var colSel=document.getElementById('f_col');
+  if(colSel)colSel.innerHTML='<option value="">— Select College —</option>'+colleges.map(function(c){return'<option>'+gfEscOpt(c)+'</option>';}).join('');
+
+  // Departments
+  var depts=gfGetLS('bus_departments',[]);
+  var deptSel=document.getElementById('f_dept');
+  if(deptSel)deptSel.innerHTML='<option value="">— Select Dept —</option>'+depts.map(function(d){return'<option>'+gfEscOpt(d)+'</option>';}).join('');
+
+  // Buses
+  var buses=gfGetLS('bus_list',[]);
+  var busSel=document.getElementById('f_bus');
+  if(busSel)busSel.innerHTML='<option value="">— Select Bus —</option>'+buses.map(function(b){return'<option>'+gfEscOpt(b)+'</option>';}).join('');
+
+  // Year of Study
+  var years=gfGetLS('bus_year_options',[]);
+  var yrSel=document.getElementById('f_yr');
+  if(yrSel){
+    if(years.length){
+      yrSel.innerHTML='<option value="">— Select Year —</option>'+years.map(function(y){return'<option>'+gfEscOpt(y)+'</option>';}).join('');
+    } else {
+      yrSel.innerHTML='<option value="">— Select Year —</option><option>1st Year</option><option>2nd Year</option><option>3rd Year</option><option>4th Year</option>';
+    }
+  }
+
+  // Boarding Points (global)
+  gfUpdateBoardingPts('');
+
+  // Pass Types
+  var pts=gfGetLS('bus_pass_types',[]);
+  var ptSel=document.getElementById('f_pt');
+  if(ptSel){
+    if(pts.length){
+      ptSel.innerHTML='<option value="">— Select —</option>'+pts.map(function(p){return'<option>'+gfEscOpt(p)+'</option>';}).join('');
+    } else {
+      ptSel.innerHTML='<option value="">— Select —</option><option>Monthly</option><option>Quarterly</option><option>Semester</option><option>Annual</option>';
+    }
+  }
+}
+
+function gfUpdateBoardingPts(busNo){
+  // Merge bus-specific stops from bus_meta_data + global bus_boarding_points
+  var globalPts=gfGetLS('bus_boarding_points',[]);
+  var merged=globalPts.slice();
+  if(busNo){
+    try{
+      var meta=gfGetLS('bus_meta_data',{});
+      if(meta&&meta[busNo]){
+        var m=meta[busNo],busPts=[];
+        if(m.startPoint)busPts.push(m.startPoint);
+        if(m.stops&&Array.isArray(m.stops))m.stops.forEach(function(s){if(s)busPts.push(s);});
+        if(m.endPoint)busPts.push(m.endPoint);
+        if(busPts.length){
+          merged=busPts.slice();
+          globalPts.forEach(function(p){if(merged.indexOf(p)===-1)merged.push(p);});
+        }
+      }
+    }catch(e){}
+  }
+  var brdSel=document.getElementById('f_brd');
+  if(brdSel)brdSel.innerHTML='<option value="">— Select Boarding Point —</option>'+merged.map(function(p){return'<option>'+gfEscOpt(p)+'</option>';}).join('');
+}
+
+/* ── UTILS ── */
+function esc(s){return(s||'').toString().replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+/* ── LIVE SYNC: refresh dropdowns when admin updates localStorage ── */
+window.addEventListener('storage',function(e){
+  var watched=['bus_colleges','bus_departments','bus_year_options','bus_list','bus_boarding_points','bus_meta_data','bus_pass_types'];
+  if(watched.indexOf(e.key)!==-1){
+    gfPopulateDropdowns();
+    // re-apply current bus selection for boarding points
+    var busEl=document.getElementById('f_bus');
+    if(busEl&&busEl.value)gfUpdateBoardingPts(busEl.value);
+  }
+});
+
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('gfOverlay').classList.contains('open'))return;
+  if(e.key==='Escape')gfClose();
+  if(e.key==='Enter'&&e.ctrlKey){var sb=document.getElementById('bSub');if(sb&&sb.style.display!=='none')submit();}
+});
+</script>
+<script>
+(function(){
+  var dot = document.getElementById("footerDot");
+  var lbl = document.getElementById("footerLbl");
+  var clk = document.getElementById("footerClock");
+  function tick(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    var ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    if(clk) clk.textContent = h + ":" + (m<10?"0"+m:m) + ":" + (s<10?"0"+s:s) + " " + ampm;
+  }
+  tick(); setInterval(tick, 1000);
+  function updateDot(){
+    var url = "";
+    try { url = (window.BUS_HELPERS && window.BUS_HELPERS.getSheetUrl) ? window.BUS_HELPERS.getSheetUrl() : (localStorage.getItem("bus_sheet_url")||""); } catch(e){}
+    if(dot && lbl){
+      if(url && url.trim()){
+        dot.className = "footer-dot on";
+        lbl.textContent = "ONLINE";
+        lbl.style.color = "#00ffaa";
+      } else {
+        dot.className = "footer-dot err";
+        lbl.textContent = "OFFLINE";
+        lbl.style.color = "";
+      }
+    }
+  }
+  updateDot(); setInterval(updateDot, 5000);
+})();
+</script>
+
+<!-- ══ FIXED FOOTER ══ -->
+<footer id="siteFooter" style="
+  position:fixed; bottom:0; left:0; right:0; z-index:800;
+  background:#141729;
+  border-top:1px solid #3a4278;
+  padding:7px 18px;
+  display:flex; align-items:center; justify-content:space-between; gap:8px;
+  font-size:12px; color:#94a3b8;
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+">
+  <!-- Left: Sheet indicator -->
+  <div style="display:flex;align-items:center;gap:5px;min-width:0">
+    <div id="driveIndicatorDot" style="width:9px;height:9px;border-radius:50%;background:#555;box-shadow:none;flex-shrink:0;transition:all 0.3s"></div>
+    <span id="driveIndicatorLabel" style="font-size:11px;color:#94a3b8;white-space:nowrap">📋 Sheet</span>
+    <span id="driveIndicatorSymbol" style="font-size:13px;font-weight:700;line-height:1;transition:color 0.3s">✗</span>
+  </div>
+  <!-- Center: brand text -->
+  <span style="font-family:'Rajdhani',sans-serif;letter-spacing:1px;color:#475569;font-size:11px;font-weight:600;white-space:nowrap;flex-shrink:0">MAHENDRA BUS PASS</span>
+  <!-- Right: Drive indicator -->
+  <div style="display:flex;align-items:center;gap:5px;min-width:0;justify-content:flex-end">
+    <div id="dashDriveDot" style="width:9px;height:9px;border-radius:50%;background:#555;box-shadow:none;flex-shrink:0;transition:all 0.3s"></div>
+    <span id="dashDriveLabel" style="font-size:11px;color:#94a3b8;white-space:nowrap">📁 Drive</span>
+    <span id="dashDriveSymbol" style="font-size:13px;font-weight:700;line-height:1;transition:color 0.3s">✗</span>
+  </div>
+</footer>
+
+<!-- ── Immediate indicator script — reads localStorage, sets dot + symbol colors ── -->
+<script>
+(function(){
+  var url = localStorage.getItem('bus_sheet_url') || '';
+  var ok  = !!(url && url.trim());
+  var col = ok ? '#34d399' : '#f87171';
+  var shd = ok ? '0 0 8px #34d399, 0 0 16px rgba(52,211,153,0.35)' : '0 0 8px rgba(248,113,113,0.9)';
+  var sym = ok ? '\u2713' : '\u2717';
+  ['driveIndicatorDot','dashDriveDot'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.style.background=col;el.style.boxShadow=shd;}
+  });
+  ['driveIndicatorSymbol','dashDriveSymbol'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.textContent=sym;el.style.color=col;}
+  });
+  var labels={'driveIndicatorLabel':'\uD83D\uDCCB Sheet','dashDriveLabel':'\uD83D\uDCC1 Drive'};
+  Object.keys(labels).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.textContent=labels[id];el.style.color=col;}
+  });
+})();
+</script>
+
+<!-- Settings loader — reads saved settings and applies to this page -->
+<script src="settings-loader.js"></script>
+
+<!-- Hidden elements for backward compat with updateSyncUI -->
+<span id="syncDot" style="display:none"></span>
+<span id="syncLabel" style="display:none"></span>
+<div id="driveIndicatorSub" style="display:none"></div>
+</body>
+</html>

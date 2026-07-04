@@ -1,0 +1,3172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Mahendra Bus Pass — Dashboard</title>
+<!-- shared.css → shared styles loaded here -->
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ── CLICKABLE STAT CARDS ── */
+.stat-card {
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.stat-card::after {
+  content: '→';
+  position: absolute;
+  right: 12px; top: 50%;
+  transform: translateY(-50%) translateX(6px);
+  font-size: 14px;
+  color: var(--neon2);
+  opacity: 0;
+  transition: all 0.2s;
+}
+.stat-card:hover::after { opacity: 1; transform: translateY(-50%) translateX(0); }
+.stat-card:hover { border-color: var(--neon2); box-shadow: 0 0 18px rgba(255,215,0,0.12); }
+.stat-card:active { transform: scale(0.98); border-radius: var(--radius); }
+
+/* ── BUS GRID CARD ── */
+.bus-tile {
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 12px;
+  text-align: center;
+  transition: all 0.2s;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}
+.bus-tile:hover { border-color: var(--neon2); transform: translateY(-2px); box-shadow: 0 4px 20px rgba(255,215,0,0.1); }
+.bus-tile:active { transform: scale(0.97); border-radius: 10px; }
+.bus-tile .bus-label { font-family: var(--font-head); font-size: 15px; font-weight: 700; color: var(--neon); margin-bottom: 4px; }
+.bus-tile .bus-count { font-size: 11px; color: var(--text2); }
+.bus-tile .bus-bar { height: 4px; background: var(--border); border-radius: 2px; margin: 6px 0; overflow: hidden; }
+.bus-tile .bus-fill { height: 100%; border-radius: 2px; transition: width 0.5s; }
+.bus-tile .bus-ratio { font-size: 12px; font-weight: 600; }
+
+/* ── MODAL UPGRADES ── */
+.modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.82); display: flex; align-items: center; justify-content: center; z-index: 200; padding: 16px; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.modal-overlay.hidden { display: none; }
+.modal { background: var(--bg3); border: 1px solid var(--border2); border-radius: 18px; padding: 24px; width: 100%; max-width: 560px; max-height: 88vh; overflow-y: auto; box-shadow: 0 0 60px rgba(255,215,0,0.12); animation: fadeUp 0.2s ease both; }
+.modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; gap: 12px; }
+.modal-title  { font-family: var(--font-head); font-size: 19px; font-weight: 700; color: var(--neon); display: flex; align-items: center; gap: 8px; }
+.modal-close  { background: var(--surface2); border: 1px solid var(--border); color: var(--text2); cursor: pointer; font-size: 18px; border-radius: 8px; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.15s; }
+.modal-close:hover { border-color: var(--red); color: var(--red); }
+
+/* ── STUDENT LIST IN MODAL ── */
+.stu-item {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 9px 12px; background: var(--surface2);
+  border: 1px solid var(--border); border-radius: 8px;
+  margin-bottom: 6px; gap: 8px;
+  animation: fadeUp 0.15s ease both;
+}
+.stu-item .stu-name  { font-size: 13px; font-weight: 600; color: var(--text); }
+.stu-item .stu-roll  { font-size: 11px; color: var(--text2); margin-top: 1px; }
+.stu-item .stu-badge { font-size: 10px; font-weight: 600; padding: 3px 8px; border-radius: 20px; white-space: nowrap; }
+
+/* ── SUMMARY ROW IN MODAL ── */
+.sum-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: var(--surface2); border-radius: 10px;
+  margin-bottom: 8px; border: 1px solid var(--border);
+}
+.sum-row .sum-lbl { font-size: 12px; color: var(--text2); display: flex; align-items: center; gap: 6px; }
+.sum-row .sum-val { font-family: var(--font-head); font-size: 20px; font-weight: 700; color: #fff; }
+
+/* ── SEARCH IN MODAL ── */
+.modal-search {
+  background: var(--bg2); border: 1px solid var(--border);
+  border-radius: 8px; color: var(--text); padding: 9px 12px;
+  font-size: 13px; font-family: var(--font-body); outline: none;
+  width: 100%; margin-bottom: 12px;
+  transition: border-color 0.15s;
+}
+.modal-search:focus { border-color: var(--neon2); }
+
+/* ── FILTER TABS ── */
+.tab-bar { display: flex; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
+.tab-btn {
+  padding: 5px 12px; border-radius: 20px; font-size: 12px; font-weight: 600;
+  cursor: pointer; border: 1px solid var(--border); background: transparent;
+  color: var(--text2); transition: all 0.15s; font-family: var(--font-body);
+}
+.tab-btn.active { background: var(--neon-dim); color: var(--neon); border-color: var(--neon2); }
+.tab-btn:hover:not(.active) { border-color: var(--border2); color: var(--text); }
+
+/* ── MODAL LIST SCROLL ── */
+.modal-list { max-height: 340px; overflow-y: auto; padding-right: 2px; }
+
+.no-records { text-align: center; padding: 30px; color: var(--text3); font-size: 13px; }
+.no-records .no-icon { font-size: 32px; margin-bottom: 8px; opacity: 0.5; }
+
+/* ── PAGE HEADER RESPONSIVE ── */
+.dash-header-row { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
+
+.pass-checker-btn:active {
+  background: linear-gradient(135deg,#0606ad,#717acb);
+  transform: scale(0.96) ;
+  box-shadow: 0 1px 4px rgba(152, 162, 10, 0.25);
+}
+
+
+/* [→ shared.css] */
+
+/* [→ shared.css] */
+
+/* [→ shared.css] */
+
+
+
+/* ══════════════════════════════════
+   PAGE LOADER
+══════════════════════════════════ */
+#pageLoader {
+  position: fixed; inset: 0; z-index: 99999;
+  background: #020814;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+  overflow: hidden;
+}
+#pageLoader.hide { opacity: 0; visibility: hidden; pointer-events: none; }
+#pageLoader::before {
+  content: '';
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(rgba(0,240,255,0.04) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(0,240,255,0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
+  animation: ldGridScroll 6s linear infinite;
+}
+@keyframes ldGridScroll {
+  from { transform: perspective(600px) rotateX(20deg) translateY(0); }
+  to   { transform: perspective(600px) rotateX(20deg) translateY(40px); }
+}
+#pageLoader::after {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(ellipse 70% 50% at 50% 60%,
+    rgba(0,240,255,0.08) 0%, rgba(204,0,255,0.05) 40%, transparent 70%);
+  animation: ldGlowPulse 2s ease-in-out infinite alternate;
+}
+@keyframes ldGlowPulse {
+  from { opacity: 0.6; transform: scale(1); }
+  to   { opacity: 1;   transform: scale(1.1); }
+}
+.ld-inner {
+  position: relative; z-index: 10;
+  display: flex; flex-direction: column;
+  align-items: center; gap: 18px;
+  width: 100%;
+  pointer-events: none;
+}
+.ld-ring-wrap { position: relative; width: 96px; height: 96px; margin-bottom: 4px; }
+.ld-ring {
+  position: absolute; inset: 0; border-radius: 50%;
+  border: 3px solid transparent;
+  border-top-color: #ff0088; border-right-color: #00f0ff;
+  border-bottom-color: #00ff77; border-left-color: #cc00ff;
+  animation: ldSpin 1s linear infinite;
+  box-shadow: 0 0 20px rgba(0,240,255,0.6), 0 0 50px rgba(204,0,255,0.2), inset 0 0 20px rgba(0,240,255,0.06);
+}
+.ld-ring-mid {
+  position: absolute; inset: 12px; border-radius: 50%;
+  border: 2px solid transparent;
+  border-top-color: #ffee00; border-bottom-color: #ff5500;
+  animation: ldSpin 1.6s linear infinite reverse; opacity: 0.8;
+}
+.ld-ring-inner {
+  position: absolute; inset: 24px; border-radius: 50%;
+  border: 2px solid transparent;
+  border-left-color: #00ff77; border-right-color: #cc00ff;
+  animation: ldSpin 0.7s linear infinite; opacity: 0.7;
+}
+.ld-icon {
+  position: absolute; inset: 0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 26px;
+  animation: ldIconPulse 1.5s ease-in-out infinite alternate;
+  filter: drop-shadow(0 0 12px rgba(0,240,255,0.8));
+}
+@keyframes ldIconPulse {
+  from { transform: scale(0.9); filter: drop-shadow(0 0 8px rgba(0,240,255,0.5)); }
+  to   { transform: scale(1.1); filter: drop-shadow(0 0 20px rgba(0,240,255,1)); }
+}
+@keyframes ldSpin { to { transform: rotate(360deg); } }
+.ld-title {
+  font-family: var(--font-head, 'Orbitron', monospace);
+  font-size: 20px; font-weight: 900;
+  letter-spacing: 6px; text-transform: uppercase;
+  background: linear-gradient(90deg, #ff0088, #00f0ff, #00ff77, #cc00ff, #ff0088);
+  background-size: 300% 100%;
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text;
+  animation: ldRainbow 3s linear infinite;
+  filter: drop-shadow(0 0 12px rgba(0,240,255,0.6));
+}
+@keyframes ldRainbow {
+  from { background-position: 0% 50%; }
+  to   { background-position: 300% 50%; }
+}
+.ld-sub {
+  font-family: var(--font-body, monospace);
+  font-size: 9px; color: rgba(0,240,255,0.5);
+  letter-spacing: 4px; text-transform: uppercase;
+  animation: ldBlink 1.8s ease-in-out infinite;
+}
+@keyframes ldBlink { 0%,100% { opacity: 0.4; } 50% { opacity: 1; } }
+.ld-bar-wrap {
+  width: 180px; height: 3px;
+  background: rgba(0,240,255,0.08);
+  border-radius: 3px; overflow: hidden;
+  box-shadow: 0 0 8px rgba(0,240,255,0.15);
+}
+.ld-bar {
+  height: 100%; width: 0%; border-radius: 3px;
+  background: linear-gradient(90deg, #ff0088, #00f0ff, #00ff77, #cc00ff);
+  background-size: 300% 100%;
+  animation: ldRainbow 2s linear infinite;
+  box-shadow: 0 0 14px rgba(0,240,255,0.8), 0 0 4px #fff;
+  transition: width 0.15s ease;
+}
+.ld-pct {
+  font-family: var(--font-head, monospace);
+  font-size: 11px; font-weight: 700;
+  color: rgba(0,240,255,0.6); letter-spacing: 2px;
+}
+.ld-particle {
+  position: absolute; border-radius: 50%; pointer-events: none;
+  animation: ldFloat linear infinite;
+  z-index: 1;
+}
+@keyframes ldFloat {
+  0%   { transform: translateY(110vh) scale(0); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  100% { transform: translateY(-10vh) scale(1.5); opacity: 0; }
+}
+.ld-scanline {
+  position: absolute; left: 0; right: 0; height: 2px;
+  background: linear-gradient(90deg, transparent, rgba(0,240,255,0.5), transparent);
+  animation: ldScan 2.5s ease-in-out infinite;
+  pointer-events: none; z-index: 3;
+}
+@keyframes ldScan {
+  0%   { top: -2px; opacity: 0; }
+  5%   { opacity: 1; }
+  95%  { opacity: 1; }
+  100% { top: 100%; opacity: 0; }
+}
+</style>
+
+
+<!-- QRCode library for student detail pass card back -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script>
+// ── sd2 Front/Back toggle for dashboard student detail pass card ──
+function sd2ShowFront() {
+  var f = document.getElementById('sd2_front');
+  var b = document.getElementById('sd2_back');
+  var fb = document.getElementById('sd2_frontBtn');
+  var bb = document.getElementById('sd2_backBtn');
+  if (f) f.style.display = '';
+  if (b) b.style.display = 'none';
+  if (fb) { fb.style.borderColor='rgba(0,245,255,0.5)'; fb.style.background='rgba(0,245,255,0.12)'; fb.style.color='#00f0ff'; }
+  if (bb) { bb.style.borderColor='#222250'; bb.style.background='transparent'; bb.style.color='#4a5580'; }
+}
+function sd2ShowBack() {
+  var f = document.getElementById('sd2_front');
+  var b = document.getElementById('sd2_back');
+  var fb = document.getElementById('sd2_frontBtn');
+  var bb = document.getElementById('sd2_backBtn');
+  if (f) f.style.display = 'none';
+  if (b) b.style.display = '';
+  if (fb) { fb.style.borderColor='#222250'; fb.style.background='transparent'; fb.style.color='#4a5580'; }
+  if (bb) { bb.style.borderColor='rgba(0,245,255,0.5)'; bb.style.background='rgba(0,245,255,0.12)'; bb.style.color='#00f0ff'; }
+}
+</script>
+</head>
+<body>
+<div id="pageLoader">
+  <div class="ld-scanline"></div>
+  <div class="ld-inner">
+    <div class="ld-ring-wrap">
+      <div class="ld-ring"></div><div class="ld-ring-mid"></div><div class="ld-ring-inner"></div>
+      <div class="ld-icon">🏠</div>
+    </div>
+    <div class="ld-title">DASHBOARD</div>
+    <div class="ld-sub">BUS PASS SYSTEM</div>
+    <div class="ld-bar-wrap"><div class="ld-bar" id="ldBar"></div></div>
+    <div class="ld-pct" id="ldPct">0%</div>
+  </div>
+</div>
+<script>
+(function(){
+  /* ── Early hide: respect loader:false setting instantly ── */
+  try{var _s=JSON.parse(localStorage.getItem('mbp_v6')||'{}');if(_s.global&&_s.global.loader===false){var _lh=document.getElementById('pageLoader');if(_lh){_lh.style.display='none';_lh.style.visibility='hidden';}return;}}catch(e){}
+  var ld=document.getElementById("pageLoader");
+  /* ── Particle colours: use saved neon palette if available ── */
+  var cls;
+  try{var _ps=JSON.parse(localStorage.getItem('mbp_v6')||'{}');var _g=_ps.global||{};cls=[_g.neon||"#00f0ff",_g.neon2||"#cc00ff",_g.neon3||"#ff0088",_g.green||"#00ff77",_g.amber||"#ffee00"];}catch(e){cls=["#00f0ff","#cc00ff","#00ff77","#ff0088","#ffee00"];}
+  for(var i=0;i<18;i++){
+    var p=document.createElement("div");p.className="ld-particle";
+    var sz=Math.random()*5+2,lf=Math.random()*100,du=Math.random()*6+4,dl=Math.random()*-8;
+    var c=cls[Math.floor(Math.random()*cls.length)];
+    p.style.cssText="width:"+sz+"px;height:"+sz+"px;left:"+lf+"%;background:"+c
+      +";box-shadow:0 0 "+(sz*3)+"px "+c+";animation-duration:"+du+"s;animation-delay:"+dl+"s;opacity:0;";
+    ld.insertBefore(p,ld.firstChild);
+  }
+  var pct=0,li=setInterval(function(){
+    pct=Math.min(100,pct+Math.random()*18+3);
+    var e=document.getElementById("ldPct"),b=document.getElementById("ldBar");
+    if(e)e.textContent=Math.floor(pct)+"%";
+    if(b)b.style.width=Math.floor(pct)+"%";
+    if(pct>=100){clearInterval(li);setTimeout(function(){
+      var l=document.getElementById("pageLoader");if(l)l.classList.add("hide");
+    },200);}
+  },55);
+})();
+</script>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="dashboard.html" class="brand">
+      <div class="brand-icon">🚌</div><div class="brand-text-wrap"><div class="brand-name">MAHENDRA BUS</div><div class="brand-sub">Transport Management</div></div>
+    </a>
+    <nav id="desktopNav">
+      <a href="dashboard.html" class="nav-link active"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span>HOME</span></a>
+      <a href="students.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>STUDENTS</span></a>
+      <a href="buses.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span><span>BUSES</span></a>
+      <a href="fee-bill.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span>FEES</span></a>
+      <a href="admin.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>ADMIN</span></a>
+    </nav>
+    <button class="ham-btn" id="hamBtn" onclick="toggleHam()" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="ham-menu-overlay" id="hamOverlay" onclick="closeHam()"></div>
+<div class="ham-menu" id="hamMenu">
+  <a href="dashboard.html" class="ham-item active" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span>HOME</span></a>
+  <a href="students.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>STUDENTS</span></a>
+  <a href="buses.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span><span>BUSES</span></a>
+  <a href="pass-checker.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span>PASS CHECKER</span></a>
+  <a href="fee-bill.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span>FEES</span></a>
+  <a href="admin.html" class="ham-item" onclick="closeHam()" data-admin-hold="1"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>ADMIN</span></a>
+</div>
+
+<main style="padding-bottom:52px">
+  <div class="dash-header-row" style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;flex-wrap:wrap;gap:10px">
+    <div style="width:100%">
+      <div class="page-title">LIVE <span>DASHBOARD</span></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:4px">
+        <div class="page-sub" id="dateLabel" style="margin-bottom:0"></div>
+        <div style="display:flex;align-items:center;gap:5px">
+          <div id="dbDriveDot" style="width:7px;height:7px;border-radius:50%;background:var(--text3);flex-shrink:0;transition:all 0.3s" title="Drive status"></div>
+          <span style="font-size:10px;color:var(--text2)" id="lastRefresh"></span>
+        </div>
+      </div>
+    </div>
+    <a href="pass-checker.html" id="dashPassCheckerWrap" class="pass-checker-btn" style="display:inline-flex;align-items:center;gap:8px;padding:10px 22px;margin:6px 2px;border:none;border-radius:10px;color:#410bf4;font-size:13px;font-weight:800;font-family:var(--font-body);text-decoration:none;transition:all 0.18s;flex-shrink:0;box-shadow:0 2px 8px rgb(46, 0, 250);letter-spacing:0.3px;-webkit-tap-highlight-color:transparent;user-select:none;"
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="width:15px;height:15px;opacity:0.95"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+      Pass Checker
+    </a>
+  </div>
+
+  <!-- Stat Cards (all clickable) -->
+  <div class="stat-grid" id="statGrid">
+    <!-- Total Students — full width -->
+    <div class="stat-card fade-up" style="grid-column:1/-3;flex-direction:column;align-items:center;justify-content:center;text-align:center" onclick="openModal('total')" title="View all students">
+      <div class="stat-icon"><span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color:var(--neon)"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span></div>
+      <div style="text-align:center"><div class="stat-val" id="sTotal">—</div><div class="stat-lbl">Total Students</div></div>
+    </div>
+    <!-- Boys stat card — 50% -->
+    <div id="statBoys" class="stat-card fade-up" style="animation-delay:.22s;border-color:rgba(96,165,250,0.45);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;text-align:center" onclick="sessionStorage.setItem('dashGenderFilter','Boys');openModal('boys')" title="View all Boys students">
+      <div class="stat-icon" style="border-color:rgba(96,165,250,0.4);background:rgba(96,165,250,0.1)"><span style="font-size:20px;line-height:1">👦</span></div>
+      <div style="text-align:center"><div class="stat-val" id="sBoys" style="color:#60a5fa">—</div><div class="stat-lbl">Boys</div></div>
+    </div>
+    <!-- Girls stat card — 50% -->
+    <div id="statGirls" class="stat-card fade-up" style="animation-delay:.24s;border-color:rgba(244,114,182,0.45);cursor:pointer;flex-direction:column;align-items:center;justify-content:center;text-align:center" onclick="sessionStorage.setItem('dashGenderFilter','Girls');openModal('girls')" title="View all Girls students">
+      <div class="stat-icon" style="border-color:rgba(244,114,182,0.4);background:rgba(244,114,182,0.1)"><span style="font-size:20px;line-height:1">👧</span></div>
+      <div style="text-align:center"><div class="stat-val" id="sGirls" style="color:#f472b6">—</div><div class="stat-lbl">Girls</div></div>
+    </div>
+
+    <!-- ── TODAY'S BOARDING — stat card shape ── -->
+    <div id="dashBoardingCard" class="stat-card fade-up" style="border-color:rgba(204,0,255,0.45);cursor:pointer;grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px" onclick="openBoardingPopup()" title="Today's Boarding details">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="stat-icon" style="border-color:rgba(204,0,255,0.4);background:rgba(204,0,255,0.1);flex-shrink:0">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#cc00ff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+          </span>
+        </div>
+        <div>
+          <div class="stat-val" style="color:#cc00ff;font-size:13px;font-weight:900;letter-spacing:0.5px">TODAY'S BOARDING</div>
+          <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
+            <span style="background:rgba(204,0,255,0.15);border:1px solid rgba(204,0,255,0.4);border-radius:5px;padding:1px 6px;font-size:10px;color:#cc00ff;font-weight:700" id="bdgBadgeBoarding">— Boarding</span>
+            <span style="background:rgba(0,255,119,0.12);border:1px solid rgba(0,255,119,0.35);border-radius:5px;padding:1px 6px;font-size:10px;color:#00ff77;font-weight:700" id="bdgBadgeWith">— With Pass</span>
+            <span style="background:rgba(255,68,85,0.12);border:1px solid rgba(255,68,85,0.35);border-radius:5px;padding:1px 6px;font-size:10px;color:#ff4455;font-weight:700" id="bdgBadgeWithout">— No Pass</span>
+          </div>
+        </div>
+      </div>
+      <span style="font-size:16px;color:#cc00ff;opacity:0.7;flex-shrink:0">↗</span>
+    </div>
+
+    <!-- ── PASS & FEE DETAILS — stat card shape ── -->
+    <div id="dashPassFeeCard" class="stat-card fade-up" style="border-color:rgba(0,240,255,0.35);cursor:pointer;grid-column:1/-1;flex-direction:row;align-items:center;justify-content:space-between;gap:10px" onclick="openPassFeePopup()" title="Pass & Fee details">
+      <div style="display:flex;align-items:center;gap:10px">
+        <div class="stat-icon" style="border-color:rgba(0,240,255,0.35);background:rgba(0,240,255,0.08);flex-shrink:0">
+          <span style="font-size:18px;line-height:1">📋</span>
+        </div>
+        <div>
+          <div class="stat-val" style="color:var(--neon);font-size:13px;font-weight:900;letter-spacing:0.5px">PASS &amp; FEE DETAILS</div>
+          <div style="display:flex;gap:5px;margin-top:4px;flex-wrap:wrap">
+            <span style="background:rgba(52,211,153,0.15);border:1px solid rgba(52,211,153,0.35);border-radius:5px;padding:1px 6px;font-size:10px;color:#34d399;font-weight:700" id="pfBadgeActive">— Active</span>
+            <span style="background:rgba(248,113,113,0.15);border:1px solid rgba(248,113,113,0.35);border-radius:5px;padding:1px 6px;font-size:10px;color:#f87171;font-weight:700" id="pfBadgeInactive">— Inactive</span>
+            <span style="background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.35);border-radius:5px;padding:1px 6px;font-size:10px;color:#fbbf24;font-weight:700" id="pfBadgePending">— Pending</span>
+          </div>
+        </div>
+      </div>
+      <span style="font-size:16px;color:var(--neon);opacity:0.7;flex-shrink:0">↗</span>
+    </div>
+
+  </div>
+
+  <!-- ── TODAY'S BOARDING MODAL ── -->
+  <div class="modal-overlay hidden" id="boardingPopupModal" onclick="if(event.target===this)closeBoardingPopup()">
+    <div class="modal" style="max-width:480px">
+      <div class="modal-header">
+        <div class="modal-title">🚌 Today's Boarding</div>
+        <button class="modal-close" onclick="closeBoardingPopup()">✕</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px">
+        <!-- Boarding Today -->
+        <div onclick="closeBoardingPopup();openModal('boarding')"
+          style="cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(204,0,255,0.10);border:1.5px solid rgba(204,0,255,0.5);border-radius:14px;padding:14px 12px;transition:all .2s;box-shadow:0 0 16px rgba(204,0,255,0.12)"
+          onmouseover="this.style.background='rgba(204,0,255,0.18)';this.style.borderColor='rgba(204,0,255,0.9)'"
+          onmouseout="this.style.background='rgba(204,0,255,0.10)';this.style.borderColor='rgba(204,0,255,0.5)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(204,0,255,0.18);border:1px solid rgba(204,0,255,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#cc00ff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg>
+          </div>
+          <div>
+            <div id="sBoardingCount" style="font-family:var(--font-head);font-size:26px;font-weight:800;color:#cc00ff;line-height:1.1;text-shadow:0 0 14px rgba(204,0,255,0.5)">—</div>
+            <div style="font-size:10px;color:#cc00ff;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px;opacity:0.85">Boarding Today</div>
+          </div>
+        </div>
+        <!-- With Pass Today -->
+        <div onclick="closeBoardingPopup();openModal('withpass')"
+          style="cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(0,255,119,0.08);border:1.5px solid rgba(0,255,119,0.5);border-radius:14px;padding:14px 12px;transition:all .2s;box-shadow:0 0 16px rgba(0,255,119,0.10)"
+          onmouseover="this.style.background='rgba(0,255,119,0.16)';this.style.borderColor='rgba(0,255,119,0.9)'"
+          onmouseout="this.style.background='rgba(0,255,119,0.08)';this.style.borderColor='rgba(0,255,119,0.5)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(0,255,119,0.15);border:1px solid rgba(0,255,119,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#00ff77" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+          </div>
+          <div>
+            <div id="sBoarded" style="font-family:var(--font-head);font-size:26px;font-weight:800;color:#00ff77;line-height:1.1;text-shadow:0 0 14px rgba(0,255,119,0.5)">—</div>
+            <div style="font-size:10px;color:#00ff77;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px;opacity:0.85">With Pass Today</div>
+          </div>
+        </div>
+        <!-- Without Pass Today -->
+        <div onclick="closeBoardingPopup();openModal('nopass')"
+          style="cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(255,68,85,0.08);border:1.5px solid rgba(255,68,85,0.5);border-radius:14px;padding:14px 12px;transition:all .2s;box-shadow:0 0 16px rgba(255,68,85,0.10)"
+          onmouseover="this.style.background='rgba(255,68,85,0.16)';this.style.borderColor='rgba(255,68,85,0.9)'"
+          onmouseout="this.style.background='rgba(255,68,85,0.08)';this.style.borderColor='rgba(255,68,85,0.5)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(255,68,85,0.15);border:1px solid rgba(255,68,85,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#ff4455" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="10"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/></svg>
+          </div>
+          <div>
+            <div id="sNoPass" style="font-family:var(--font-head);font-size:26px;font-weight:800;color:#ff4455;line-height:1.1;text-shadow:0 0 14px rgba(255,68,85,0.5)">—</div>
+            <div style="font-size:10px;color:#ff4455;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px;opacity:0.85">Without Pass Today</div>
+          </div>
+        </div>
+        <!-- Absent Today -->
+        <div onclick="closeBoardingPopup();openModal('absent')"
+          style="cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(251,191,36,0.08);border:1.5px solid rgba(251,191,36,0.5);border-radius:14px;padding:14px 12px;transition:all .2s;box-shadow:0 0 16px rgba(251,191,36,0.10)"
+          onmouseover="this.style.background='rgba(251,191,36,0.16)';this.style.borderColor='rgba(251,191,36,0.9)'"
+          onmouseout="this.style.background='rgba(251,191,36,0.08)';this.style.borderColor='rgba(251,191,36,0.5)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(251,191,36,0.15);border:1px solid rgba(251,191,36,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+          </div>
+          <div>
+            <div id="sAbsent" style="font-family:var(--font-head);font-size:26px;font-weight:800;color:#fbbf24;line-height:1.1;text-shadow:0 0 14px rgba(251,191,36,0.5)">—</div>
+            <div style="font-size:10px;color:#fbbf24;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px;opacity:0.85">Absent Today</div>
+          </div>
+        </div>
+        <!-- Pending Today -->
+        <div onclick="closeBoardingPopup();openModal('pending')"
+          style="cursor:pointer;grid-column:1/-1;display:flex;align-items:center;gap:12px;background:rgba(251,191,36,0.06);border:1.5px solid rgba(251,191,36,0.35);border-radius:14px;padding:13px 16px;transition:all .2s"
+          onmouseover="this.style.background='rgba(251,191,36,0.13)';this.style.borderColor='rgba(251,191,36,0.8)'"
+          onmouseout="this.style.background='rgba(251,191,36,0.06)';this.style.borderColor='rgba(251,191,36,0.35)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.35);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div style="flex:1">
+            <div id="sPendingDash" style="font-family:var(--font-head);font-size:26px;font-weight:800;color:#fbbf24;line-height:1.1;text-shadow:0 0 14px rgba(251,191,36,0.5)">—</div>
+            <div style="font-size:10px;color:#fbbf24;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px;opacity:0.85">Pending Today</div>
+          </div>
+          <span style="font-size:18px;color:#fbbf24;opacity:0.6">→</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  function openBoardingPopup()  { document.getElementById('boardingPopupModal').classList.remove('hidden'); }
+  function closeBoardingPopup() { document.getElementById('boardingPopupModal').classList.add('hidden'); }
+  // Sync badges
+  document.addEventListener('DOMContentLoaded', function() {
+    var obs2 = new MutationObserver(function() {
+      var b  = document.getElementById('sBoardingCount');
+      var w  = document.getElementById('sBoarded');
+      var np = document.getElementById('sNoPass');
+      var bb = document.getElementById('bdgBadgeBoarding');
+      var bw = document.getElementById('bdgBadgeWith');
+      var bn = document.getElementById('bdgBadgeWithout');
+      if (b  && bb) bb.textContent = (b.textContent||'—')  + ' Boarding';
+      if (w  && bw) bw.textContent = (w.textContent||'—')  + ' With Pass';
+      if (np && bn) bn.textContent = (np.textContent||'—') + ' No Pass';
+    });
+    ['sBoardingCount','sBoarded','sNoPass'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) obs2.observe(el, { childList:true, subtree:true, characterData:true });
+    });
+  });
+  </script>
+
+  <!-- ── PASS & FEE POPUP MODAL ── -->
+  <div class="modal-overlay hidden" id="passFeeModal" onclick="if(event.target===this)closePassFeePopup()">
+    <div class="modal" style="max-width:480px">
+      <div class="modal-header">
+        <div class="modal-title">📋 Pass &amp; Fee Details</div>
+        <button class="modal-close" onclick="closePassFeePopup()">✕</button>
+      </div>
+
+      <!-- Active Pass / Inactive Pass -->
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px">
+        <!-- Active Pass -->
+        <div onclick="closePassFeePopup();openModal('activepass')" title="View active pass students"
+          style="cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(52,211,153,0.10);border:1.5px solid rgba(52,211,153,0.55);border-radius:14px;padding:14px 12px;transition:all .2s;box-shadow:0 0 18px rgba(52,211,153,0.12)"
+          onmouseover="this.style.background='rgba(52,211,153,0.18)';this.style.borderColor='rgba(52,211,153,0.9)';this.style.boxShadow='0 0 28px rgba(52,211,153,0.3)'"
+          onmouseout="this.style.background='rgba(52,211,153,0.10)';this.style.borderColor='rgba(52,211,153,0.55)';this.style.boxShadow='0 0 18px rgba(52,211,153,0.12)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(52,211,153,0.18);border:1px solid rgba(52,211,153,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="15" x2="15" y2="15"/><line x1="12" y1="12" x2="12" y2="18"/></svg>
+          </div>
+          <div>
+            <div id="sActivePass" style="font-family:var(--font-head);font-size:26px;font-weight:800;color:#34d399;line-height:1.1;text-shadow:0 0 14px rgba(52,211,153,0.6)">—</div>
+            <div style="font-size:10px;color:#34d399;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px;opacity:0.85">Active Pass</div>
+          </div>
+        </div>
+        <!-- Inactive Pass -->
+        <div onclick="closePassFeePopup();openModal('inactivepass')" title="View inactive pass students"
+          style="cursor:pointer;display:flex;align-items:center;gap:10px;background:rgba(248,113,113,0.10);border:1.5px solid rgba(248,113,113,0.55);border-radius:14px;padding:14px 12px;transition:all .2s;box-shadow:0 0 18px rgba(248,113,113,0.12)"
+          onmouseover="this.style.background='rgba(248,113,113,0.18)';this.style.borderColor='rgba(248,113,113,0.9)';this.style.boxShadow='0 0 28px rgba(248,113,113,0.3)'"
+          onmouseout="this.style.background='rgba(248,113,113,0.10)';this.style.borderColor='rgba(248,113,113,0.55)';this.style.boxShadow='0 0 18px rgba(248,113,113,0.12)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(248,113,113,0.18);border:1px solid rgba(248,113,113,0.4);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="#f87171" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="20" height="20"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="12" x2="15" y2="12"/></svg>
+          </div>
+          <div>
+            <div id="sInactivePass" style="font-family:var(--font-head);font-size:26px;font-weight:800;color:#f87171;line-height:1.1;text-shadow:0 0 14px rgba(248,113,113,0.6)">—</div>
+            <div style="font-size:10px;color:#f87171;text-transform:uppercase;letter-spacing:1px;font-weight:700;margin-top:3px;opacity:0.85">Inactive Pass</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Fee Paid / Fee Pending / TM Signed -->
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <a href="fee-bill.html" onclick="sessionStorage.setItem('feeNav','paid')" style="text-decoration:none;display:flex;align-items:center;gap:12px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.25);border-radius:12px;padding:13px 16px;transition:all .2s" onmouseover="this.style.borderColor='rgba(16,185,129,0.55)';this.style.background='rgba(16,185,129,0.1)'" onmouseout="this.style.borderColor='rgba(16,185,129,0.25)';this.style.background='rgba(16,185,129,0.06)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(16,185,129,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+          </div>
+          <div style="flex:1"><div class="stat-val" id="sFeePaid" style="color:#34d399;font-size:24px">—</div><div class="stat-lbl" style="font-size:11px">Fee Paid</div></div>
+          <span style="font-size:18px;color:#34d399;opacity:0.6">→</span>
+        </a>
+        <a href="fee-bill.html" onclick="sessionStorage.setItem('feeNav','unpaid')" style="text-decoration:none;display:flex;align-items:center;gap:12px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.25);border-radius:12px;padding:13px 16px;transition:all .2s" onmouseover="this.style.borderColor='rgba(245,158,11,0.55)';this.style.background='rgba(245,158,11,0.1)'" onmouseout="this.style.borderColor='rgba(245,158,11,0.25)';this.style.background='rgba(245,158,11,0.06)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(245,158,11,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fbbf24" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+          </div>
+          <div style="flex:1"><div class="stat-val" id="sFeeUnpaid" style="color:#fbbf24;font-size:24px">—</div><div class="stat-lbl" style="font-size:11px">Fee Pending</div></div>
+          <span style="font-size:18px;color:#fbbf24;opacity:0.6">→</span>
+        </a>
+        <a href="fee-bill.html" onclick="sessionStorage.setItem('feeNav','signed')" style="text-decoration:none;display:flex;align-items:center;gap:12px;background:rgba(129,140,248,0.06);border:1px solid rgba(129,140,248,0.25);border-radius:12px;padding:13px 16px;transition:all .2s" onmouseover="this.style.borderColor='rgba(129,140,248,0.55)';this.style.background='rgba(129,140,248,0.1)'" onmouseout="this.style.borderColor='rgba(129,140,248,0.25)';this.style.background='rgba(129,140,248,0.06)'">
+          <div style="width:40px;height:40px;border-radius:10px;background:rgba(129,140,248,0.12);display:flex;align-items:center;justify-content:center;flex-shrink:0">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+          </div>
+          <div style="flex:1"><div class="stat-val" id="sTMSigned" style="color:var(--neon);font-size:24px">—</div><div class="stat-lbl" style="font-size:11px">TM Signed Bills</div></div>
+          <span style="font-size:18px;color:var(--neon);opacity:0.6">→</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  function openPassFeePopup() {
+    document.getElementById('passFeeModal').classList.remove('hidden');
+  }
+  function closePassFeePopup() {
+    document.getElementById('passFeeModal').classList.add('hidden');
+  }
+  // Sync badges on button with live values
+  document.addEventListener('DOMContentLoaded', function() {
+    var observer = new MutationObserver(function() {
+      var a = document.getElementById('sActivePass');
+      var i = document.getElementById('sInactivePass');
+      var p = document.getElementById('sFeeUnpaid');
+      var ba = document.getElementById('pfBadgeActive');
+      var bi = document.getElementById('pfBadgeInactive');
+      var bp = document.getElementById('pfBadgePending');
+      if (a && ba) ba.textContent = (a.textContent||'—') + ' Active';
+      if (i && bi) bi.textContent = (i.textContent||'—') + ' Inactive';
+      if (p && bp) bp.textContent = (p.textContent||'—') + ' Pending';
+    });
+    ['sActivePass','sInactivePass','sFeeUnpaid'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) observer.observe(el, { childList:true, subtree:true, characterData:true });
+    });
+  });
+  </script>
+
+  <!-- Download Button — TOP, before bus grid -->
+  <div id="dashDownloadWrap" style="display:flex;justify-content:flex-end;margin-bottom:12px;flex-wrap:wrap;gap:6px">
+    <button onclick="downloadTodayCSV()" id="downloadBtn" style="display:flex;align-items:center;gap:6px;background:linear-gradient(135deg,rgba(129,140,248,0.12),rgba(52,211,153,0.08));border:1px solid var(--neon2);border-radius:10px;color:var(--neon);padding:7px 12px;font-size:11px;font-weight:800;cursor:pointer;font-family:var(--font-head);letter-spacing:0.3px;transition:all 0.2s;white-space:nowrap"
+      onmouseover="this.style.background='rgba(129,140,248,0.22)';this.style.transform='translateY(-1px)';this.style.boxShadow='0 4px 16px rgba(255,215,0,0.15)'"
+      onmouseout="this.style.background='linear-gradient(135deg,rgba(255,215,0,0.12),rgba(0,229,160,0.08))';this.style.transform='';this.style.boxShadow=''">
+      <span style="font-size:13px">📊</span>
+      <span>Download Excel</span>
+      <span id="btnTodayDate" style="background:rgba(52,211,153,0.18);border:1px solid rgba(52,211,153,0.4);border-radius:6px;padding:2px 6px;font-size:10px;color:#34d399;font-family:var(--font-body);font-weight:800;letter-spacing:0.3px;white-space:nowrap"></span>
+    </button>
+  </div>
+  <script>
+  (function(){
+    var days=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+    var months=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+    var d=new Date();
+    var label=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()]+' '+d.getFullYear();
+    var el=document.getElementById('btnTodayDate');
+    if(el) el.textContent=label;
+  })();
+  </script>
+
+  <!-- Bus-wise live boarding -->
+  <div class="card" id="dashBusGridWrap" style="margin-bottom:20px">
+    <div class="card-title">🚍 Bus-wise Live Boarding — Today
+      <span style="margin-left:auto;font-size:11px;color:var(--text3);font-weight:400;font-family:var(--font-body)" class="hide-xs">Click any bus to open folder</span>
+    </div>
+    <div style="margin-bottom:12px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <input type="text" id="busSearch" placeholder="🔍 Search bus..." oninput="renderBusGrid()"
+        style="background:var(--bg2);border:1px solid var(--border);border-radius:8px;color:var(--text);padding:7px 12px;font-size:12px;font-family:var(--font-body);outline:none;width:180px"/>
+    </div>
+    <div id="busGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px"></div>
+  </div>
+
+
+</main>
+
+
+<!-- ══════════════ STUDENT DETAIL MODAL ══════════════ -->
+<div class="modal-overlay hidden" id="studentDetailModal" style="z-index:300" onclick="if(event.target===this)closeStudentDetail()">
+  <div class="modal" style="max-width:440px">
+    <div class="modal-header">
+      <div class="modal-title" id="sdTitle">👤 Student Detail</div>
+      <button class="modal-close" onclick="closeStudentDetail()">✕</button>
+    </div>
+    <div id="sdBody"></div>
+  </div>
+</div>
+
+<!-- ══════════════ QUICK BUS FOLDER MODAL ══════════════ -->
+<div class="modal-overlay hidden" id="quickBusFolderModal" onclick="if(event.target===this)closeQuickBusFolderModal()">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title" id="qbfTitle">🚌 Bus 01</div>
+      <button class="modal-close" onclick="closeQuickBusFolderModal()">✕</button>
+    </div>
+
+    <!-- Stats: Total | Boarded | Pending | Absent — all clickable -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:10px">
+
+      <div onclick="renderQbfStudentList('total')" title="View all students"
+        style="text-align:center;background:var(--surface2);border:1px solid var(--border);
+               border-radius:10px;padding:8px 4px;cursor:pointer;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center"
+        onmouseover="this.style.borderColor='var(--neon2)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='var(--border)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:800;color:#fff;line-height:1.1" id="qbfTotalCount">—</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-top:3px">👥 TOTAL</div>
+      </div>
+
+      <div onclick="renderQbfStudentList('boarded')" title="View boarded students"
+        style="text-align:center;background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);
+               border-radius:10px;padding:8px 4px;cursor:pointer;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center"
+        onmouseover="this.style.borderColor='var(--green)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(0,229,160,0.3)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--green);line-height:1.1" id="qbfBoardedCount">—</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-top:3px">✅ BOARDED</div>
+      </div>
+
+      <div onclick="renderQbfStudentList('pending')" title="View pending students"
+        style="text-align:center;background:rgba(251,191,36,0.12);border:1px solid rgba(251,191,36,0.3);
+               border-radius:10px;padding:8px 4px;cursor:pointer;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center"
+        onmouseover="this.style.borderColor='var(--amber)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(251,191,36,0.3)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--amber);line-height:1.1" id="qbfPendingCount">—</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-top:3px">⏳ PENDING</div>
+      </div>
+
+      <div onclick="renderQbfStudentList('absent')" title="View absent students"
+        style="text-align:center;background:rgba(255,68,85,0.12);border:1px solid rgba(255,68,85,0.3);
+               border-radius:10px;padding:8px 4px;cursor:pointer;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center"
+        onmouseover="this.style.borderColor='var(--red)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(255,68,85,0.3)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--red);line-height:1.1" id="qbfAbsentCount">—</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px;margin-top:3px">❌ ABSENT</div>
+      </div>
+
+    </div>
+
+    <!-- Unified student list panel (shown on any stat click) -->
+    <div id="qbfStudentPanel" style="display:none;margin-bottom:10px;border-radius:10px;overflow:hidden;border:1px solid var(--border2)">
+      <div id="qbfStudentPanelHeader"
+        style="display:flex;align-items:center;justify-content:space-between;
+               padding:8px 10px;background:var(--surface2)">
+        <div id="qbfStudentPanelTitle" style="font-size:12px;font-weight:800;color:var(--neon)">Students</div>
+        <button onclick="document.getElementById('qbfStudentPanel').style.display='none'"
+          style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;line-height:1;padding:0">✕</button>
+      </div>
+      <div id="qbfStudentList"
+        style="max-height:200px;overflow-y:auto;
+               display:flex;flex-direction:column;gap:4px;padding:8px;
+               background:rgba(0,0,0,0.2)">
+      </div>
+    </div>
+
+    <!-- Column headers -->
+    <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;margin-bottom:6px;align-items:center">
+      <div></div>
+      <div style="text-align:center;font-size:11px;font-weight:800;color:var(--green);letter-spacing:0.5px">✅ WITH PASS</div>
+      <div style="text-align:center;font-size:11px;font-weight:800;color:var(--red);letter-spacing:0.5px">🚫 WITHOUT PASS</div>
+    </div>
+
+    <!-- Boys row -->
+    <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;margin-bottom:8px;align-items:stretch">
+      <div onclick="renderQbfStudentList('boys')"
+        style="display:flex;flex-direction:column;align-items:center;justify-content:center;
+                  background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.3);border-radius:10px;padding:10px 6px;
+                  cursor:pointer;transition:all 0.15s;text-align:center"
+        onmouseover="this.style.borderColor='var(--neon2)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(56,189,248,0.3)';this.style.transform=''">
+        <div style="font-size:24px;line-height:1">🤵‍♂️</div>
+        <div style="font-size:12px;font-weight:800;color:var(--neon2);margin-top:5px">Boys</div>
+        <div style="font-size:11px;font-weight:700;color:#fff;margin-top:2px" id="qbfBoysCount">—</div>
+        <div style="font-size:8px;color:var(--text3);margin-top:1px">students</div>
+        <div style="font-size:9px;color:var(--neon2);margin-top:4px;border:1px solid rgba(56,189,248,0.3);border-radius:4px;padding:1px 6px">View →</div>
+      </div>
+      <div onclick="openQuickFolder('Boys','With_Pass')"
+        style="background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.45);border-radius:10px;
+               padding:12px 8px;cursor:pointer;text-align:center;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"
+        onmouseover="this.style.borderColor='var(--green)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(0,229,160,0.45)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--green);line-height:1" id="qbf_boys_with_count">—</div>
+        <div style="font-size:9px;color:var(--text3);letter-spacing:0.3px">students</div>
+        <div style="font-size:22px;line-height:1">📂</div>
+        <div style="font-size:10px;color:var(--neon2);font-weight:700" id="qbf_boys_with">Open →</div>
+      </div>
+      <div onclick="openQuickFolder('Boys','Without_Pass')"
+        style="background:rgba(255,68,85,0.06);border:1px solid rgba(255,68,85,0.3);border-radius:10px;
+               padding:12px 8px;cursor:pointer;text-align:center;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"
+        onmouseover="this.style.borderColor='var(--red)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(255,68,85,0.3)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--red);line-height:1" id="qbf_boys_without_count">—</div>
+        <div style="font-size:9px;color:var(--text3);letter-spacing:0.3px">students</div>
+        <div style="font-size:22px;line-height:1">📂</div>
+        <div style="font-size:10px;color:var(--neon2);font-weight:700" id="qbf_boys_without">Open →</div>
+      </div>
+    </div>
+
+    <!-- Girls row -->
+    <div style="display:grid;grid-template-columns:80px 1fr 1fr;gap:8px;align-items:stretch">
+      <div onclick="renderQbfStudentList('girls')"
+        style="display:flex;flex-direction:column;align-items:center;justify-content:center;
+                  background:rgba(255,100,180,0.1);border:1px solid rgba(255,100,180,0.25);border-radius:10px;padding:10px 6px;
+                  cursor:pointer;transition:all 0.15s;text-align:center"
+        onmouseover="this.style.borderColor='#ff64b4';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(255,100,180,0.25)';this.style.transform=''">
+        <div style="font-size:24px;line-height:1">🙍‍♀️</div>
+        <div style="font-size:12px;font-weight:800;color:#ff64b4;margin-top:5px">Girls</div>
+        <div style="font-size:11px;font-weight:700;color:#fff;margin-top:2px" id="qbfGirlsCount">—</div>
+        <div style="font-size:8px;color:var(--text3);margin-top:1px">students</div>
+        <div style="font-size:9px;color:#ff64b4;margin-top:4px;border:1px solid rgba(255,100,180,0.3);border-radius:4px;padding:1px 6px">View →</div>
+      </div>
+      <div onclick="openQuickFolder('Girls','With_Pass')"
+        style="background:rgba(0,229,160,0.07);border:1px solid rgba(0,229,160,0.45);border-radius:10px;
+               padding:12px 8px;cursor:pointer;text-align:center;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"
+        onmouseover="this.style.borderColor='var(--green)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(0,229,160,0.45)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--green);line-height:1" id="qbf_girls_with_count">—</div>
+        <div style="font-size:9px;color:var(--text3);letter-spacing:0.3px">students</div>
+        <div style="font-size:22px;line-height:1">📂</div>
+        <div style="font-size:10px;color:var(--neon2);font-weight:700" id="qbf_girls_with">Open →</div>
+      </div>
+      <div onclick="openQuickFolder('Girls','Without_Pass')"
+        style="background:rgba(255,68,85,0.06);border:1px solid rgba(255,68,85,0.3);border-radius:10px;
+               padding:12px 8px;cursor:pointer;text-align:center;transition:all 0.15s;
+               display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px"
+        onmouseover="this.style.borderColor='var(--red)';this.style.transform='translateY(-2px)'"
+        onmouseout="this.style.borderColor='rgba(255,68,85,0.3)';this.style.transform=''">
+        <div style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--red);line-height:1" id="qbf_girls_without_count">—</div>
+        <div style="font-size:9px;color:var(--text3);letter-spacing:0.3px">students</div>
+        <div style="font-size:22px;line-height:1">📂</div>
+        <div style="font-size:10px;color:var(--neon2);font-weight:700" id="qbf_girls_without">Open →</div>
+      </div>
+    </div>
+
+    <div id="qbfStatus" style="margin-top:12px;font-size:12px;text-align:center;color:var(--text2)"></div>
+  </div>
+</div>
+
+
+<div class="modal-overlay hidden" id="modalOverlay" onclick="closeModalOnBg(event)">
+  <div class="modal" id="modalBox">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitle">Details</div>
+      <button class="modal-close" onclick="closeModal()">✕</button>
+    </div>
+    <div id="modalBody"></div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script>
+// config.js — Mahendra Bus Pass System v3.0
+// Loaded before app scripts in every HTML file
+
+window.BUS_CONFIG = {
+  version: '3.0.0',
+
+  // ── AUTH KEYS ──────────────────────────────────
+  ADMIN_USER_KEY : 'bus_admin_username',
+  ADMIN_PASS_KEY : 'bus_admin_password',
+  DEFAULT_ADMIN_USER : 'Maha123',
+  DEFAULT_ADMIN_PASS : 'Maha@123',
+
+  // ── STORAGE KEYS ───────────────────────────────
+  keys: {
+    students  : 'bus_students',
+    boarding  : 'bus_boarding',
+    nopass    : 'bus_nopass_today',
+    absent    : 'bus_absent_today',
+    sheetUrl  : 'bus_sheet_url',
+    incharges : 'bus_incharges',
+    buses     : 'bus_list',
+    colleges  : 'bus_colleges',
+    scanFields : 'bus_scan_fields',
+    boardFields: 'bus_board_fields',
+    studentFields: 'bus_student_fields',
+    departments  : 'bus_departments',
+    boardingPts  : 'bus_boarding_points',
+  },
+
+  // ── DEFAULT BUSES (none — admin adds manually) ──
+  defaultBuses: [],
+
+  // ── DEFAULT COLLEGES ───────────────────────────
+  defaultColleges: ['MCE','MEI'],
+
+  // ── PASS TYPES ─────────────────────────────────
+  passTypes: ['Semester'],
+
+  // ── BOARDING POINTS ────────────────────────────
+  boardingPoints: [
+    'Salem Bus Stand','Namakkal','Tiruchengode','Rasipuram',
+    'Erode','Sankagiri','Omalur','Mettur','Attur'
+  ],
+
+  // ── DEPARTMENTS ────────────────────────────────
+  departments: ['CSE','ECE','EEE','MECH','CIVIL','IT','MBA','MCA','Arts & Science'],
+
+  // ── STUDENT FORM FIELDS (admin-configurable) ───
+  defaultStudentFields: [
+    {key:'name',       label:'Full Name',     required:true,  enabled:true},
+    {key:'rollNo',     label:'Roll Number',   required:true,  enabled:true},
+    {key:'regNo',      label:'Register No',   required:false, enabled:true},
+    {key:'college',    label:'College',       required:false, enabled:true},
+    {key:'dept',       label:'Department',    required:false, enabled:true},
+    {key:'year',       label:'Year',          required:false, enabled:true},
+    {key:'gender',     label:'Gender',        required:false, enabled:true},
+    {key:'busNo',      label:'Bus No',        required:true,  enabled:true},
+    {key:'boardingAt', label:'Boarding At',   required:false, enabled:true},
+    {key:'passType',   label:'Pass Type',     required:false, enabled:true},
+    {key:'periodFrom', label:'Period From',   required:false, enabled:true},
+    {key:'periodTo',   label:'Period To',     required:false, enabled:true},
+    {key:'phone',      label:'Phone',         required:false, enabled:true},
+  ],
+
+  // ── SCANNER FIELDS (admin-configurable) ────────
+  defaultScanFields: [
+    {key:'name',      label:'Name',            required:true,  enabled:true},
+    {key:'rollNo',    label:'Roll No',          required:true,  enabled:true},
+    {key:'regNo',     label:'Register Number',  required:true,  enabled:true},
+    {key:'busNo',     label:'Bus No',           required:true,  enabled:true},
+    {key:'dept',      label:'Department',       required:false, enabled:true},
+    {key:'year',      label:'Year',             required:false, enabled:true},
+    {key:'boardingAt',label:'Boarding At',      required:false, enabled:true},
+    {key:'periodFrom',label:'Period From',      required:false, enabled:true},
+    {key:'periodTo',  label:'Period To',        required:false, enabled:true},
+    {key:'phone',     label:'Phone',            required:false, enabled:false},
+  ],
+
+  // ── BOARDING FIELDS (admin-configurable) ───────
+  defaultBoardFields: [
+    {key:'name',      label:'Name',         required:true,  enabled:true},
+    {key:'rollNo',    label:'Roll No',      required:true,  enabled:true},
+    {key:'regNo',     label:'Reg No',       required:false, enabled:true},
+    {key:'busNo',     label:'Bus No',       required:true,  enabled:true},
+    {key:'boardingAt',label:'Boarding At',  required:false, enabled:true},
+    {key:'time',      label:'Time',         required:true,  enabled:true},
+    {key:'date',      label:'Date',         required:true,  enabled:true},
+  ],
+
+  // ── SHEET HEADERS ──────────────────────────────
+  sheetHeaders: ['Name','Roll No','Reg No','Bus No','Pass Type','Date','Photo'],
+};
+
+// ── INIT STORAGE ────────────────────────────────────────────────────────────
+(function initStorage() {
+  var K = window.BUS_CONFIG.keys;
+
+  // Buses
+  if (!localStorage.getItem(K.buses)) {
+    localStorage.setItem(K.buses, JSON.stringify(window.BUS_CONFIG.defaultBuses));
+  }
+  // Colleges
+  if (!localStorage.getItem(K.colleges)) {
+    localStorage.setItem(K.colleges, JSON.stringify(window.BUS_CONFIG.defaultColleges));
+  }
+  // Scan fields
+  if (!localStorage.getItem(K.scanFields)) {
+    localStorage.setItem(K.scanFields, JSON.stringify(window.BUS_CONFIG.defaultScanFields));
+  }
+  // Board fields
+  if (!localStorage.getItem(K.boardFields)) {
+    localStorage.setItem(K.boardFields, JSON.stringify(window.BUS_CONFIG.defaultBoardFields));
+  }
+  // Student fields
+  if (!localStorage.getItem(K.studentFields)) {
+    localStorage.setItem(K.studentFields, JSON.stringify(window.BUS_CONFIG.defaultStudentFields));
+  }
+  // Incharges list
+  if (!localStorage.getItem(K.incharges)) {
+    localStorage.setItem(K.incharges, JSON.stringify([]));
+  }
+  // Students
+  if (!localStorage.getItem(K.students)) {
+    localStorage.setItem(K.students, JSON.stringify([]));
+  }
+  // Departments
+  if (!localStorage.getItem(K.departments)) {
+    localStorage.setItem(K.departments, JSON.stringify(window.BUS_CONFIG.departments));
+  }
+  // Boarding Points
+  if (!localStorage.getItem(K.boardingPts)) {
+    localStorage.setItem(K.boardingPts, JSON.stringify(window.BUS_CONFIG.boardingPoints));
+  }
+})();
+
+// ── GLOBAL HELPERS ───────────────────────────────────────────────────────────
+window.BUS_HELPERS = {
+
+  today: function() {
+    return new Date().toLocaleDateString('en-CA');
+  },
+
+  nowTime: function() {
+    return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'});
+  },
+
+  getStudents: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.students)||'[]'); }
+    catch(e) { return []; }
+  },
+
+  getBoarding: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.boarding)||'[]'); }
+    catch(e) { return []; }
+  },
+
+  saveBoarding: function(b) {
+    localStorage.setItem(window.BUS_CONFIG.keys.boarding, JSON.stringify(b));
+  },
+
+  getNoPass: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.nopass)||'[]'); }
+    catch(e) { return []; }
+  },
+
+  saveNoPass: function(n) {
+    localStorage.setItem(window.BUS_CONFIG.keys.nopass, JSON.stringify(n));
+  },
+
+  getAbsent: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.absent)||'[]'); }
+    catch(e) { return []; }
+  },
+
+  saveAbsent: function(a) {
+    localStorage.setItem(window.BUS_CONFIG.keys.absent, JSON.stringify(a));
+  },
+
+  getBuses: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.buses)||'[]'); }
+    catch(e) { return window.BUS_CONFIG.defaultBuses; }
+  },
+
+  getColleges: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.colleges)||'[]'); }
+    catch(e) { return window.BUS_CONFIG.defaultColleges; }
+  },
+
+  getIncharges: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.incharges)||'[]'); }
+    catch(e) { return []; }
+  },
+
+  getSheetUrl: function() {
+    return localStorage.getItem(window.BUS_CONFIG.keys.sheetUrl)||'';
+  },
+
+  getDepartments: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.departments)||'null') || window.BUS_CONFIG.departments; }
+    catch(e) { return window.BUS_CONFIG.departments; }
+  },
+
+  getBoardingPoints: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.boardingPts)||'null') || window.BUS_CONFIG.boardingPoints; }
+    catch(e) { return window.BUS_CONFIG.boardingPoints; }
+  },
+
+  getStudentFields: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.studentFields)||'null') || window.BUS_CONFIG.defaultStudentFields; }
+    catch(e) { return window.BUS_CONFIG.defaultStudentFields; }
+  },
+
+  getScanFields: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.scanFields)||'null') || window.BUS_CONFIG.defaultScanFields; }
+    catch(e) { return window.BUS_CONFIG.defaultScanFields; }
+  },
+
+  getBoardFields: function() {
+    try { return JSON.parse(localStorage.getItem(window.BUS_CONFIG.keys.boardFields)||'null') || window.BUS_CONFIG.defaultBoardFields; }
+    catch(e) { return window.BUS_CONFIG.defaultBoardFields; }
+  },
+
+  uid: function() {
+    return Math.random().toString(36).slice(2,9).toUpperCase();
+  },
+
+  esc: function(str) {
+    return (str||'').toString()
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  },
+
+  // ── AUTH ──────────────────────────────────────
+  isAdminLoggedIn: function() {
+    return sessionStorage.getItem('bus_admin_session') === 'true';
+  },
+
+  checkAdminLogin: function(user, pass) {
+    var storedUser = localStorage.getItem(window.BUS_CONFIG.ADMIN_USER_KEY) || window.BUS_CONFIG.DEFAULT_ADMIN_USER;
+    var storedPass = localStorage.getItem(window.BUS_CONFIG.ADMIN_PASS_KEY) || window.BUS_CONFIG.DEFAULT_ADMIN_PASS;
+    return user === storedUser && pass === storedPass;
+  },
+
+  adminLogin: function(user, pass) {
+    if (this.checkAdminLogin(user, pass)) {
+      sessionStorage.setItem('bus_admin_session', 'true');
+      return true;
+    }
+    return false;
+  },
+
+  adminLogout: function() {
+    sessionStorage.removeItem('bus_admin_session');
+    // Note: does NOT remove bus_incharge_session — incharge has its own logout
+  },
+
+  inchargeLogout: function() {
+    sessionStorage.removeItem('bus_incharge_session');
+  },
+
+  // ── INCHARGE AUTH ─────────────────────────────
+  getInchargeSession: function() {
+    try { return JSON.parse(sessionStorage.getItem('bus_incharge_session')||'null'); }
+    catch(e) { return null; }
+  },
+
+  saveInchargeSession: function(ic) {
+    sessionStorage.setItem('bus_incharge_session', JSON.stringify(ic));
+  },
+
+  inchargeLogin: function(userId, pass) {
+    var incharges = this.getIncharges();
+    if (!incharges || incharges.length === 0) return null;
+
+    var uid_norm  = (userId || '').trim().toLowerCase();
+    var pass_raw  = (pass   || '');           // exact as typed
+    var pass_trim = pass_raw.trim();          // trimmed
+    var pass_low  = pass_trim.toLowerCase();  // lowercase fallback
+
+    // Pass 1 — exact trimmed match (case-insensitive userId, exact password)
+    var ic = incharges.find(function(i) {
+      var storedUid  = (i.userId   || '').trim().toLowerCase();
+      var storedPass = (i.password || '').trim();
+      return storedUid === uid_norm && storedPass === pass_trim;
+    }) || null;
+
+    // Pass 2 — case-insensitive password (caps-lock / shift typo)
+    if (!ic) {
+      ic = incharges.find(function(i) {
+        var storedUid  = (i.userId   || '').trim().toLowerCase();
+        var storedPass = (i.password || '').trim().toLowerCase();
+        return storedUid === uid_norm && storedPass === pass_low;
+      }) || null;
+    }
+
+    // Pass 3 — raw (untrimmed) password match — catches saved-with-spaces passwords
+    if (!ic) {
+      ic = incharges.find(function(i) {
+        var storedUid  = (i.userId   || '').trim().toLowerCase();
+        var storedPass = (i.password || '');
+        return storedUid === uid_norm && storedPass === pass_raw;
+      }) || null;
+    }
+
+    if (ic) {
+      // Normalise the stored record before saving session —
+      // strip any accidental whitespace from userId / password
+      var clean = {};
+      for (var k in ic) { if (Object.prototype.hasOwnProperty.call(ic, k)) clean[k] = ic[k]; }
+      clean.userId   = (clean.userId   || '').trim();
+      clean.password = (clean.password || '').trim();
+      sessionStorage.setItem('bus_incharge_session', JSON.stringify(clean));
+      return clean;
+    }
+    return null;
+  },
+
+  // Returns true if admin OR any incharge is logged in
+  isAnyStaffLoggedIn: function() {
+    return this.isAdminLoggedIn() || !!this.getInchargeSession();
+  },
+
+  // ── AUTO SHEET SYNC ───────────────────────────
+  autoSync: async function() {
+    var url = this.getSheetUrl();
+    if (!url) return;
+    var H = window.BUS_HELPERS;
+    var today = H.today();
+    var students = H.getStudents();
+    var boarding = H.getBoarding().filter(function(b){ return b.date===today && !b.noPass; });
+    if (!boarding.length) return;
+    var rows = boarding.map(function(b){
+      var s = students.find(function(x){ return x.id===b.sid; })||{};
+      return {date:b.date,name:s.name||'',rollNo:s.rollNo||'',regNo:s.regNo||'',
+              busNo:s.busNo||'',passType:s.passType||'Semester',time:b.time};
+    });
+    try {
+      await fetch(url,{method:'POST',body:JSON.stringify({action:'writeBoarding',rows:rows})});
+    } catch(e) {}
+  },
+};
+
+// ── SYNC BUS LIST TO SHEET (call once after admin changes buses) ──────────────
+window.BUS_HELPERS.syncBusList = async function() {
+  var url = this.getSheetUrl();
+  if (!url) return;
+  var buses = this.getBuses();
+  try {
+    await fetch(url, {method:'POST', body:JSON.stringify({action:'saveBusList', buses:buses})});
+  } catch(e) {}
+};
+
+// ── AUTO SYNC EVERY 10 SECONDS ───────────────────────────────────────────────
+setInterval(function() {
+  window.BUS_HELPERS.autoSync();
+}, 10000);
+
+// ── GLOBAL SYNC SYSTEM ───────────────────────────────────────────────────────
+// BUS_SYNC: Broadcast config changes to all open tabs (BroadcastChannel + storage fallback)
+window.BUS_SYNC = (function() {
+  var CHANNEL = 'bus_config_sync';
+  var bc = null;
+  try {
+    if (typeof BroadcastChannel !== 'undefined') bc = new BroadcastChannel(CHANNEL);
+  } catch(e) {}
+
+  var _listeners = [];
+
+  // Broadcast a change key to all other tabs
+  function broadcast(key) {
+    var msg = { type: 'config_changed', key: key, ts: Date.now() };
+    if (bc) { try { bc.postMessage(msg); } catch(e) {} }
+    // Also write a storage event as fallback for same-origin tabs
+    try {
+      localStorage.setItem('_bus_sync_evt', JSON.stringify(msg));
+      localStorage.removeItem('_bus_sync_evt');
+    } catch(e) {}
+  }
+
+  // Register a listener callback(key) for config changes
+  function onchange(fn) {
+    _listeners.push(fn);
+  }
+
+  // Internal dispatcher
+  function _dispatch(key) {
+    _listeners.forEach(function(fn) { try { fn(key); } catch(e) {} });
+  }
+
+  // Listen on BroadcastChannel
+  if (bc) {
+    bc.onmessage = function(e) {
+      if (e.data && e.data.type === 'config_changed') _dispatch(e.data.key);
+    };
+  }
+
+  // Listen via storage events (cross-tab fallback)
+  window.addEventListener('storage', function(e) {
+    if (e.key === '_bus_sync_evt' && e.newValue) {
+      try {
+        var msg = JSON.parse(e.newValue);
+        if (msg && msg.type === 'config_changed') _dispatch(msg.key);
+      } catch(err) {}
+    }
+  });
+
+  return { broadcast: broadcast, onchange: onchange };
+})();
+
+// ── TEMP BUS HELPERS ─────────────────────────────────────────────────────────
+window.BUS_HELPERS.getTempChanges = function() {
+  try { return JSON.parse(localStorage.getItem('bus_temp_changes') || '[]'); }
+  catch(e) { return []; }
+};
+
+window.BUS_HELPERS.saveTempChanges = function(changes) {
+  localStorage.setItem('bus_temp_changes', JSON.stringify(changes));
+  window.BUS_SYNC.broadcast('tempBus');
+};
+
+// Get temp bus for a specific bus+gender for today
+window.BUS_HELPERS.getTempBusForIncharge = function(busNo, gender, date) {
+  var td = date || window.BUS_HELPERS.today();
+  var changes = window.BUS_HELPERS.getTempChanges();
+  return changes.filter(function(c) {
+    if (c.date !== td) return false;
+    if (c.currentBus !== busNo && c.tempBus !== busNo) return false;
+    if (!c.gender) return true;
+    var cG = c.gender;
+    return (cG === gender) ||
+           (gender === 'Male'   && (cG === 'Boys'  || cG === 'Male'))   ||
+           (gender === 'Female' && (cG === 'Girls' || cG === 'Female'));
+  });
+};
+
+// Clear expired temp changes (auto-cleanup for past days)
+window.BUS_HELPERS.cleanExpiredTempChanges = function() {
+  var today = window.BUS_HELPERS.today();
+  var changes = window.BUS_HELPERS.getTempChanges();
+  var filtered = changes.filter(function(c) { return c.date >= today; });
+  if (filtered.length !== changes.length) {
+    localStorage.setItem('bus_temp_changes', JSON.stringify(filtered));
+  }
+};
+
+// Run cleanup on load
+window.BUS_HELPERS.cleanExpiredTempChanges();
+
+
+</script>
+<script>
+const H = window.BUS_HELPERS;
+
+document.getElementById('dateLabel').textContent =
+  'Today: ' + new Date().toLocaleDateString('en-IN',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+
+/* ══════════════════════════════════
+   CACHED DATA (refreshed every 10s)
+══════════════════════════════════ */
+let _students = [], _boarding = [], _nopass = [], _td = '';
+
+function refreshCache() {
+  _students = H.getStudents();
+  _boarding = H.getBoarding();
+  _nopass   = H.getNoPass();
+  _td       = H.today();
+}
+
+/* ══════════════════════════════════
+   STATS
+══════════════════════════════════ */
+function _getSheetUrlRobust() {
+  // Try H.getSheetUrl first
+  try { const u = H.getSheetUrl ? H.getSheetUrl() : null; if (u && u.trim()) return u.trim(); } catch(e) {}
+  // Fallback: scan ALL localStorage keys for a Google Sheets / Apps Script URL
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      const val = localStorage.getItem(key) || '';
+      if (val.includes('script.google.com') || val.includes('docs.google.com/spreadsheets')) return val.trim();
+    }
+  } catch(e) {}
+  return null;
+}
+
+function updateDriveIndicatorDash() {
+  const url = H.getSheetUrl();
+  const dot = document.getElementById('dbDriveDot');
+  if (!dot) return;
+  if (url) {
+    dot.style.background = '#FFD700';
+    dot.style.boxShadow  = '0 0 8px #FFD700';
+    dot.title = '📁 Drive Connected';
+  } else {
+    dot.style.background = 'var(--red)';
+    dot.style.boxShadow  = '0 0 8px rgba(204,0,0,0.7)';
+    dot.title = '📁 Drive Not Connected';
+  }
+}
+function updateSyncUI() {
+  const url = _getSheetUrlRobust();
+  const connected = !!(url);
+
+  const dDot  = document.getElementById('driveIndicatorDot');
+  const dLbl  = document.getElementById('driveIndicatorLabel');
+  const dDot2 = document.getElementById('driveIndicatorDot2');
+  const dLbl2 = document.getElementById('driveIndicatorLabel2');
+  const dSub2 = document.getElementById('driveIndicatorSub2');
+
+  if (connected) {
+    if (dDot)  { dDot.style.background='#00e5a0';  dDot.style.boxShadow='0 0 8px #00e5a0, 0 0 16px rgba(0,229,160,0.45)'; }
+    if (dLbl)  { dLbl.textContent='📋 Sheet'; dLbl.style.color='#00e5a0'; }
+    const dsym = document.getElementById('driveIndicatorSymbol');
+    if (dsym) { dsym.textContent='✓'; dsym.style.color='#00e5a0'; }
+    const dashDriveDot = document.getElementById('dashDriveDot');
+    const dashDriveLabel = document.getElementById('dashDriveLabel');
+    const dashDriveSym = document.getElementById('dashDriveSymbol');
+    if (dashDriveDot) { dashDriveDot.style.background='#00e5a0'; dashDriveDot.style.boxShadow='0 0 8px #00e5a0, 0 0 16px rgba(0,229,160,0.45)'; }
+    if (dashDriveLabel) { dashDriveLabel.textContent='📁 Drive'; dashDriveLabel.style.color='#00e5a0'; }
+    if (dashDriveSym) { dashDriveSym.textContent='✓'; dashDriveSym.style.color='#00e5a0'; }
+    if (dDot2) { dDot2.style.background='#00e5a0'; dDot2.style.boxShadow='0 0 10px #00e5a0, 0 0 20px rgba(0,229,160,0.3)'; }
+    if (dDot2) { dDot2.style.background='#00e5a0'; dDot2.style.boxShadow='0 0 8px #00e5a0, 0 0 16px rgba(0,229,160,0.45)'; }
+    if (dLbl2) dLbl2.innerHTML = '📋 Sheet — <span style="color:#00e5a0;font-weight:800">Connected ✓</span>';
+    const dDotB = document.getElementById('driveIndicatorDotB');
+    const dLblB = document.getElementById('driveIndicatorLabelB');
+    if (dDotB) { dDotB.style.background='#00e5a0'; dDotB.style.boxShadow='0 0 8px #00e5a0, 0 0 16px rgba(0,229,160,0.45)'; }
+    if (dLblB) dLblB.innerHTML = '📁 Drive — <span style="color:#00e5a0;font-weight:800">Connected ✓</span>';
+    if (dSub2) dSub2.textContent = 'Auto-syncing every 10 s · Sheet tabs update daily';
+  } else {
+    if (dDot)  { dDot.style.background='#ff4455';  dDot.style.boxShadow='0 0 8px rgba(255,68,85,0.9), 0 0 16px rgba(255,68,85,0.3)'; }
+    if (dLbl)  { dLbl.textContent='📋 Sheet'; dLbl.style.color='#ff4455'; }
+    const dsym2 = document.getElementById('driveIndicatorSymbol');
+    if (dsym2) { dsym2.textContent='✗'; dsym2.style.color='#ff4455'; }
+    const dashDriveDot2 = document.getElementById('dashDriveDot');
+    const dashDriveLabel2 = document.getElementById('dashDriveLabel');
+    const dashDriveSym2 = document.getElementById('dashDriveSymbol');
+    if (dashDriveDot2) { dashDriveDot2.style.background='#ff4455'; dashDriveDot2.style.boxShadow='0 0 8px rgba(255,68,85,0.9), 0 0 16px rgba(255,68,85,0.3)'; }
+    if (dashDriveLabel2) { dashDriveLabel2.textContent='📁 Drive'; dashDriveLabel2.style.color='#ff4455'; }
+    if (dashDriveSym2) { dashDriveSym2.textContent='✗'; dashDriveSym2.style.color='#ff4455'; }
+    if (dDot2) { dDot2.style.background='#ff4455'; dDot2.style.boxShadow='0 0 10px #ff4455, 0 0 20px rgba(255,68,85,0.3)'; }
+    if (dDot2) { dDot2.style.background='#ff4455'; dDot2.style.boxShadow='0 0 8px rgba(255,68,85,0.9), 0 0 16px rgba(255,68,85,0.3)'; }
+    if (dLbl2) dLbl2.innerHTML = '📋 Sheet — <span style="color:#ff4455;font-weight:800">Not Connected ✗</span>';
+    const dDotB2 = document.getElementById('driveIndicatorDotB');
+    const dLblB2 = document.getElementById('driveIndicatorLabelB');
+    if (dDotB2) { dDotB2.style.background='#ff4455'; dDotB2.style.boxShadow='0 0 8px rgba(255,68,85,0.9), 0 0 16px rgba(255,68,85,0.3)'; }
+    if (dLblB2) dLblB2.innerHTML = '📁 Drive — <span style="color:#ff4455;font-weight:800">Not Connected ✗</span>';
+    if (dSub2) dSub2.textContent = 'Configure Sheet URL in Admin → Google Sheet tab';
+  }
+}
+
+function renderStats() {
+  refreshCache();
+  // Get students who boarded NO-PASS today — exclude them from "With Pass" count
+  const nopassSidsToday = new Set(_nopass.filter(n => n.date === _td && n.sid).map(n => n.sid));
+  const todayBoarded = _boarding.filter(b => b.date === _td && !b.noPass && !nopassSidsToday.has(b.sid));
+  const boardedIds   = new Set(todayBoarded.map(b => b.sid));
+
+  const activeStudents = _students;
+  const absentIds_today = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===_td).map(a=>a.sid));
+  const absentCount    = activeStudents.filter(s => absentIds_today.has(s.id)).length;
+  document.getElementById('sTotal').textContent   = _students.length;
+  document.getElementById('sAbsent').textContent  = absentCount;
+  const nopassCount = _nopass.filter(n => n.date === _td).length;
+  document.getElementById('sBoarded').textContent = boardedIds.size;
+  if (document.getElementById('sBoardingCount')) document.getElementById('sBoardingCount').textContent = boardedIds.size + nopassCount;
+  document.getElementById('sNoPass').textContent  = nopassCount;
+  const nopassIds2 = new Set(_nopass.filter(n=>n.date===_td&&n.sid).map(n=>n.sid));
+  const absentIds2 = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===_td).map(a=>a.sid));
+  const pendingCount = activeStudents.filter(s => !boardedIds.has(s.id) && !nopassIds2.has(s.id) && !absentIds2.has(s.id)).length;
+  if (document.getElementById('sPendingDash')) document.getElementById('sPendingDash').textContent = pendingCount;
+  // Active / Inactive pass counts
+  const activePassCount   = _students.filter(s => s.feePaid).length;
+  const inactivePassCount = _students.filter(s => !s.feePaid).length;
+  const elAP = document.getElementById('sActivePass');
+  const elIP = document.getElementById('sInactivePass');
+  if (elAP) elAP.textContent = activePassCount;
+  if (elIP) elIP.textContent = inactivePassCount;
+  // Boys / Girls counts
+  const boysCount  = _students.filter(s => ['Male','Boys','Boy','boys','male'].includes(s.gender)).length;
+  const girlsCount = _students.filter(s => ['Female','Girls','Girl','girls','female'].includes(s.gender)).length;
+  const elB = document.getElementById('sBoys');  if (elB) elB.textContent = boysCount;
+  const elG = document.getElementById('sGirls'); if (elG) elG.textContent = girlsCount;
+  // Fee paid / unpaid / TM signed stats
+  const feePaid   = _students.filter(s => s.feePaid).length;
+  const feeUnpaid = _students.filter(s => !s.feePaid).length;
+  let tmSigned = 0;
+  try { const sigs = JSON.parse(localStorage.getItem('bus_tm_signatures')||'{}'); tmSigned = _students.filter(s => !!sigs[s.id]).length; } catch(e) {}
+  const elFP = document.getElementById('sFeePaid');   if (elFP) elFP.textContent = feePaid;
+  const elFU = document.getElementById('sFeeUnpaid'); if (elFU) elFU.textContent = feeUnpaid;
+  const elTM = document.getElementById('sTMSigned');  if (elTM) elTM.textContent = tmSigned;
+  // Update stat card badges
+  const elBdgB = document.getElementById('bdgBadgeBoarding');
+  const elBdgW = document.getElementById('bdgBadgeWith');
+  const elBdgN = document.getElementById('bdgBadgeWithout');
+  if (elBdgB) elBdgB.textContent = (boardedIds.size + nopassCount) + ' Boarding';
+  if (elBdgW) elBdgW.textContent = boardedIds.size + ' With Pass';
+  if (elBdgN) elBdgN.textContent = nopassCount + ' No Pass';
+  document.getElementById('lastRefresh').textContent =
+    'Auto-refreshed ' + new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit',second:'2-digit'});
+
+  renderBusGrid();
+  updateSyncUI();
+  updateDriveIndicatorDash();  // drive indicator
+  syncWithoutPassToDrive();
+}
+
+/* ══════════════════════════════════
+   AUTO-SYNC Without_Pass → DRIVE
+══════════════════════════════════ */
+let _lastSyncedNoPassCount = -1; // track changes to avoid redundant syncs
+
+async function syncWithoutPassToDrive() {
+  const url = H.getSheetUrl();
+  if (!url) return; // silent — no sheet connected
+
+  const todayNoPass = _nopass.filter(n => n.date === _td);
+  // Only sync if count changed since last sync
+  if (todayNoPass.length === _lastSyncedNoPassCount) return;
+  _lastSyncedNoPassCount = todayNoPass.length;
+
+  try {
+    const payload = {
+      action: 'syncWithoutPass',
+      date:   _td,
+      noPassList: todayNoPass.map(n => {
+        const s = _students.find(x => x.id === n.sid) || {};
+        return {
+          sid:    n.sid    || '',
+          name:   s.name   || n.name   || 'Unknown',
+          rollNo: s.rollNo || n.rollNo || '—',
+          busNo:  s.busNo  || n.busNo  || '—',
+          dept:   s.dept   || '—',
+          time:   n.time   || '—',
+        };
+      })
+    };
+    const res  = await fetch(url, { method: 'POST', body: JSON.stringify(payload) });
+    const json = await res.json();
+    // Silently ignore result — sync is best-effort background task
+  } catch(e) {
+    // Network error — ignore silently
+  }
+}
+
+/* ══════════════════════════════════
+   BUS GRID
+══════════════════════════════════ */
+function renderBusGrid() {
+  const nopassToday = _nopass.filter(n=>n.date===_td);
+  const nopassSids  = new Set(nopassToday.filter(n=>n.sid).map(n=>n.sid));
+  const boardedIds  = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass&&!nopassSids.has(b.sid)).map(b=>b.sid));
+  const nopassBus   = {};
+  nopassToday.forEach(n => {
+    const s = _students.find(x=>x.id===n.sid)||{};
+    const bn = s.busNo||n.busNo||'';
+    if (bn) nopassBus[bn] = (nopassBus[bn]||0)+1;
+  });
+  const buses      = H.getBuses();
+  const q          = (document.getElementById('busSearch')?.value||'').toLowerCase();
+  const filtered   = buses.filter(b => !q || b.toLowerCase().includes(q));
+
+  document.getElementById('busGrid').innerHTML = filtered.map(bus => {
+    const bs       = _students.filter(s => s.busNo === bus);
+    const boarded  = bs.filter(s => boardedIds.has(s.id)).length;
+    const noPass   = nopassBus[bus]||0;
+    const pct      = bs.length ? Math.round(boarded / bs.length * 100) : 0;
+    const color    = pct >= 80 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--neon)';
+    return `<div class="bus-tile" onclick="openBusFolderQuick('${H.esc(bus)}')" title="Open ${H.esc(bus)} folder">
+      <div class="bus-label">${H.esc(bus)}</div>
+      <div class="bus-count">${bs.length} student${bs.length!==1?'s':''}</div>
+      <div class="bus-bar"><div class="bus-fill" style="width:${pct}%;background:${color}"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-top:5px">
+        <div style="text-align:center;background:rgba(52,211,153,0.1);border:1px solid rgba(52,211,153,0.25);border-radius:6px;padding:5px 4px">
+          <div style="font-size:13px;font-weight:800;color:var(--green)">${boarded}</div>
+          <div style="font-size:9px;color:var(--text3);letter-spacing:0.3px">With Pass</div>
+        </div>
+        <div style="text-align:center;background:rgba(248,113,113,0.1);border:1px solid rgba(248,113,113,0.25);border-radius:6px;padding:5px 4px">
+          <div style="font-size:13px;font-weight:800;color:var(--red)">${noPass}</div>
+          <div style="font-size:9px;color:var(--text3);letter-spacing:0.3px">W/O Pass</div>
+        </div>
+      </div>
+      <div style="margin-top:7px;padding:5px 8px;background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.2);border-radius:7px;font-size:10px;color:var(--neon2);font-weight:700;letter-spacing:0.3px">📂 Open folder</div>
+    </div>`;
+  }).join('');
+}
+
+/* ══════════════════════════════════
+   MODAL — STAT CARDS
+══════════════════════════════════ */
+function openModal(type) {
+  refreshCache();
+  const overlay = document.getElementById('modalOverlay');
+  const title   = document.getElementById('modalTitle');
+  const body    = document.getElementById('modalBody');
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  if (type === 'total') {
+    title.innerHTML = '👥 All Students <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">(' + _students.length + ')</span>';
+    body.innerHTML  = buildStudentList(_students);
+  }
+  else if (type === 'absent') {
+    const absentIds_modal = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===_td).map(a=>a.sid));
+    const list = _students.filter(s => absentIds_modal.has(s.id));
+    title.innerHTML = '❌ Absent Today <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + list.length + ' students</span>';
+    body.innerHTML  = buildAbsentList(list);
+  }
+  else if (type === 'withpass') {
+    const _npSids = new Set(_nopass.filter(n=>n.date===_td&&n.sid).map(n=>n.sid));
+    const boardedIds = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass&&!_npSids.has(b.sid)).map(b=>b.sid));
+    const list = _students.filter(s => boardedIds.has(s.id));
+    title.innerHTML = '✅ With Pass Today <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + list.length + ' students</span>';
+    body.innerHTML  = buildWithPassList(list);
+  }
+  else if (type === 'boarding') {
+    const boardingRecs = _boarding.filter(b => b.date === _td && !b.noPass);
+    title.innerHTML = '🚌 Boarding Today <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + boardingRecs.length + ' entries</span>';
+    body.innerHTML  = buildBoardingList2(boardingRecs);
+  }
+  else if (type === 'boarded') {
+    const _npSids2 = new Set(_nopass.filter(n=>n.date===_td&&n.sid).map(n=>n.sid));
+    const boardedIds = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass&&!_npSids2.has(b.sid)).map(b=>b.sid));
+    const list = _students.filter(s => boardedIds.has(s.id));
+    title.innerHTML = '🚌 Boarded Today <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + list.length + ' students</span>';
+    body.innerHTML  = buildBoardingList(list, boardedIds);
+  }
+  else if (type === 'nopass') {
+    const nopassToday = _nopass.filter(n => n.date === _td);
+    title.innerHTML = '🚫 No Pass Today <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + nopassToday.length + ' entries</span>';
+    body.innerHTML  = buildNoPassList(nopassToday);
+  }
+  else if (type === 'pending') {
+    const boardedIds3  = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass).map(b=>b.sid));
+    const nopassIds3   = new Set(_nopass.filter(n=>n.date===_td&&n.sid).map(n=>n.sid));
+    const absentIds3   = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===_td).map(a=>a.sid));
+    const activeStudents3 = _students;
+    const pendingList  = activeStudents3.filter(s => !boardedIds3.has(s.id) && !nopassIds3.has(s.id) && !absentIds3.has(s.id));
+    title.innerHTML = '⏳ Pending Students <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + pendingList.length + ' students</span>';
+    body.innerHTML  = buildPendingList(pendingList);
+  }
+  else if (type === 'activepass') {
+    const activeList = _students.filter(s => s.feePaid);
+    title.innerHTML = '🟢 Active Pass Students <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + activeList.length + ' students</span>';
+    body.innerHTML  = buildPassStatusList(activeList, 'active');
+  }
+  else if (type === 'inactivepass') {
+    const inactiveList = _students.filter(s => !s.feePaid);
+    title.innerHTML = '🔴 Inactive Pass Students <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">' + inactiveList.length + ' students</span>';
+    body.innerHTML  = buildPassStatusList(inactiveList, 'inactive');
+  }
+
+  else if (type === 'boys') {
+    const boysList = _students.filter(s => ['Male','Boys','Boy','boys','male'].includes(s.gender));
+    title.innerHTML = '👦 Boys <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">(' + boysList.length + ' students)</span>';
+    body.innerHTML  = buildGenderList(boysList, 'boys');
+  }
+  else if (type === 'girls') {
+    const girlsList = _students.filter(s => ['Female','Girls','Girl','girls','female'].includes(s.gender));
+    title.innerHTML = '👧 Girls <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">(' + girlsList.length + ' students)</span>';
+    body.innerHTML  = buildGenderList(girlsList, 'girls');
+  }
+
+  // Attach search
+  const searchEl = document.getElementById('modalSearch');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      filterModalList(searchEl.value);
+    });
+  }
+}
+
+
+/* ══════════════════════════════════
+   BUILD PASS STATUS LIST (Active / Inactive)
+══════════════════════════════════ */
+
+/* ══════════════════════════════════
+   BUILD PASS STATUS LIST (Active / Inactive)
+══════════════════════════════════ */
+
+/* ══════════════════════════════════
+   BUILD GENDER LIST (Boys / Girls)
+══════════════════════════════════ */
+function buildGenderList(list, gender) {
+  const isBoys = gender === 'boys';
+  const _npSidsG = new Set(_nopass.filter(n=>n.date===_td&&n.sid).map(n=>n.sid));
+  const boardedIds = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass&&!_npSidsG.has(b.sid)).map(b=>b.sid));
+  const buses = [...new Set(list.map(s => s.busNo).filter(Boolean))].sort();
+  let html = '<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>';
+  html += '<div class="tab-bar">';
+  html += '<button class="tab-btn active" onclick="filterByBusTab(\'all\',this)">All (' + list.length + ')</button>';
+  buses.forEach(b => {
+    const cnt = list.filter(s => s.busNo === b).length;
+    html += '<button class="tab-btn" onclick="filterByBusTab(\'' + b.replace(/\'/g,"\\''") + '\',this)">' + H.esc(b) + ' (' + cnt + ')</button>';
+  });
+  html += '</div><div class="modal-list" id="modalList">';
+  if (!list.length) {
+    html += '<div class="no-records"><div class="no-icon">' + (isBoys ? '👦' : '👧') + '</div>No ' + (isBoys ? 'boys' : 'girls') + ' found</div>';
+  } else {
+    const color = isBoys ? '#60a5fa' : '#f472b6';
+    list.forEach((s, i) => {
+      const icon  = isBoys ? '👦' : '👧';
+      const todayStatus = boardedIds.has(s.id) ? '<span class="stu-badge badge-green">✅ With Pass</span>'
+        : '<span class="stu-badge" style="background:rgba(251,191,36,0.15);color:var(--amber);border:1px solid rgba(251,191,36,0.4)">⏳ Pending</span>';
+      html += '<div class="stu-item" data-name="' + (s.name||'').toLowerCase() + '" data-roll="' + (s.rollNo||'').toLowerCase() + '" data-bus="' + (s.busNo||'').toLowerCase() + '" style="animation-delay:' + Math.min(i*0.03,0.5) + 's;cursor:pointer" onclick="openStudentDetail(\'' + H.esc(s.id||'') + '\')">'
+        + '<div>'
+        + '<div class="stu-name" style="color:' + color + '">' + icon + ' ' + H.esc(s.name||'—') + '</div>'
+        + '<div class="stu-roll">' + H.esc(s.rollNo||'—') + ' · ' + H.esc(s.busNo||'—') + ' · ' + H.esc(s.dept||'') + '</div>'
+        + '</div>' + todayStatus + '</div>';
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildPassStatusList(list, passType) {
+  const isActive = passType === 'active';
+  const boardedIds = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass).map(b=>b.sid));
+  const nopassIds  = new Set(_nopass.filter(n=>n.date===_td&&n.sid).map(n=>n.sid));
+  const absentIds  = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===_td).map(a=>a.sid));
+  const buses = [...new Set(list.map(s => s.busNo).filter(Boolean))].sort();
+  let html = '<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>';
+  html += '<div class="tab-bar">';
+  html += '<button class="tab-btn active" onclick="filterByBusTab(\'all\',this)">All (' + list.length + ')</button>';
+  buses.forEach(b => {
+    const cnt = list.filter(s => s.busNo === b).length;
+    html += '<button class="tab-btn" onclick="filterByBusTab(\'' + b.replace(/'/g,"\\'") + '\',this)">' + H.esc(b) + ' (' + cnt + ')</button>';
+  });
+  html += '</div><div class="modal-list" id="modalList">';
+  if (!list.length) {
+    const emptyMsg = isActive ? 'No active students found' : 'No inactive students found';
+    html += '<div class="no-records"><div class="no-icon">' + (isActive ? '🟢' : '🔴') + '</div>' + emptyMsg + '</div>';
+  } else {
+    list.forEach((s, i) => {
+      const gIcon = s.gender==='Male' ? '👦' : s.gender==='Female' ? '👧' : '';
+      let statusBadge;
+      if (boardedIds.has(s.id))     statusBadge = '<span class="stu-badge badge-green">✅ With Pass</span>';
+      else if (nopassIds.has(s.id)) statusBadge = '<span class="stu-badge badge-red">🚫 No Pass</span>';
+      else if (absentIds.has(s.id)) statusBadge = '<span class="stu-badge badge-red">❌ Absent</span>';
+      else                          statusBadge = '<span class="stu-badge" style="background:rgba(251,191,36,0.15);color:var(--amber);border:1px solid rgba(251,191,36,0.4)">⏳ Pending</span>';
+      const passBadge = isActive
+        ? '<span class="stu-badge" style="background:rgba(52,211,153,0.15);color:var(--green);border:1px solid rgba(52,211,153,0.4);margin-left:4px">🟢 Active</span>'
+        : '<span class="stu-badge" style="background:rgba(248,113,113,0.15);color:var(--red);border:1px solid rgba(248,113,113,0.4);margin-left:4px">🔴 Inactive</span>';
+      const sid = H.esc(s.id||'');
+      html += '<div class="stu-item"'
+        + ' data-name="' + (s.name||'').toLowerCase() + '"'
+        + ' data-roll="' + (s.rollNo||'').toLowerCase() + '"'
+        + ' data-bus="'  + (s.busNo||'').toLowerCase()  + '"'
+        + ' style="animation-delay:' + Math.min(i*0.03,0.5) + 's;cursor:pointer"'
+        + ' onclick="openStudentDetail(\'' + sid + '\')">';
+      html += '<div style="flex:1;min-width:0">'
+        + '<div class="stu-name" style="color:var(--neon2)">' + gIcon + ' ' + H.esc(s.name||'—') + '</div>'
+        + '<div class="stu-roll">' + H.esc(s.rollNo||'—') + ' · ' + H.esc(s.busNo||'—') + ' · ' + H.esc(s.dept||'') + '</div>'
+        + '</div>';
+      html += '<div style="display:flex;flex-direction:column;align-items:flex-end;gap:3px">' + statusBadge + passBadge + '</div>';
+      html += '</div>';
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildStudentList(list) {
+  const boardedIds2 = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass).map(b=>b.sid));
+  const nopassIds2  = new Set(_nopass.filter(n=>n.date===_td&&n.sid).map(n=>n.sid));
+  const absentIds2  = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===_td).map(a=>a.sid));
+  let html = '';
+  html += `<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>`;
+  html += '<div class="modal-list" id="modalList">';
+  if (!list.length) {
+    html += '<div class="no-records"><div class="no-icon">👤</div>No students found</div>';
+  } else {
+    list.forEach((s,i) => {
+      const gIcon = s.gender==='Male' ? '👦' : s.gender==='Female' ? '👧' : '';
+      let badgeHtml;
+      if (boardedIds2.has(s.id))     badgeHtml = '<span class="stu-badge badge-green">✅ With Pass</span>';
+      else if (nopassIds2.has(s.id)) badgeHtml = '<span class="stu-badge badge-red">🚫 No Pass</span>';
+      else if (absentIds2.has(s.id)) badgeHtml = '<span class="stu-badge badge-red">❌ Absent</span>';
+      else                           badgeHtml = '<span class="stu-badge" style="background:rgba(251,191,36,0.15);color:var(--amber);border:1px solid rgba(251,191,36,0.4)">⏳ Pending</span>';
+      html += `<div class="stu-item" data-sid="${H.esc(s.id||'')}" data-name="${(s.name||'').toLowerCase()}" data-roll="${(s.rollNo||'').toLowerCase()}" data-bus="${(s.busNo||'').toLowerCase()}" style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${gIcon} ${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'')} · ${H.esc(s.busNo||'')} · ${H.esc(s.dept||'')}</div>
+        </div>
+        ${badgeHtml}
+      </div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildBoardingList(list, boardedIds) {
+  const boardingRecords = _boarding.filter(b => b.date === _td && !b.noPass);
+  let html = `<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>`;
+  html += '<div class="modal-list" id="modalList">';
+  if (!list.length) {
+    html += '<div class="no-records"><div class="no-icon">🚌</div>No boardings recorded today</div>';
+  } else {
+    list.forEach((s,i) => {
+      const rec  = boardingRecords.filter(b => b.sid === s.id).pop();
+      const time = rec ? (rec.time||'—') : '—';
+      html += `<div class="stu-item" data-name="${(s.name||'').toLowerCase()}" data-roll="${(s.rollNo||'').toLowerCase()}" data-bus="${(s.busNo||'').toLowerCase()}" data-status="active" style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'')} · ${H.esc(s.busNo||'')} · ${H.esc(s.boardingAt||'')}</div>
+        </div>
+        <span class="stu-badge badge-green">✅ ${time}</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildWithPassList(list) {
+  const boardingRecords = _boarding.filter(b => b.date === _td && !b.noPass);
+  let html = `<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>`;
+  html += '<div class="modal-list" id="modalList">';
+  if (!list.length) {
+    html += '<div class="no-records"><div class="no-icon">✅</div>No with-pass entries today</div>';
+  } else {
+    list.forEach((s,i) => {
+      const rec  = boardingRecords.filter(b => b.sid === s.id).pop();
+      const time = rec ? (rec.time||'—') : '—';
+      const gIcon = s.gender==='Male' ? '👦' : s.gender==='Female' ? '👧' : '';
+      html += `<div class="stu-item" data-name="${(s.name||'').toLowerCase()}" data-roll="${(s.rollNo||'').toLowerCase()}" data-bus="${(s.busNo||'').toLowerCase()}" style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${gIcon} ${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'')} · ${H.esc(s.busNo||'')} · ${H.esc(s.boardingAt||s.dept||'')}</div>
+        </div>
+        <span class="stu-badge badge-green">✅ ${time}</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildBoardingList2(records) {
+  let html = `<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>`;
+  html += '<div class="modal-list" id="modalList">';
+  if (!records.length) {
+    html += '<div class="no-records"><div class="no-icon">🚌</div>No boarding entries today</div>';
+  } else {
+    records.forEach((rec, i) => {
+      const s = _students.find(x => x.id === rec.sid) || {};
+      const gIcon = s.gender==='Male' ? '👦' : s.gender==='Female' ? '👧' : '';
+      html += `<div class="stu-item" data-name="${(s.name||'').toLowerCase()}" data-roll="${(s.rollNo||'').toLowerCase()}" data-bus="${(s.busNo||rec.busNo||'').toLowerCase()}" style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${gIcon} ${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||rec.rollNo||'—')} · ${H.esc(s.busNo||rec.busNo||'—')} · ${H.esc(s.boardingAt||s.dept||'')}</div>
+        </div>
+        <span class="stu-badge badge-green">🚌 ${rec.time||'—'}</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildNoPassList(list) {
+  let html = `<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>`;
+  html += '<div class="modal-list" id="modalList">';
+  if (!list.length) {
+    html += '<div class="no-records"><div class="no-icon">✅</div>No no-pass entries today</div>';
+  } else {
+    list.forEach((n,i) => {
+      const s = _students.find(x => x.id === n.sid) || {};
+      html += `<div class="stu-item" data-name="${(s.name||n.name||'').toLowerCase()}" data-roll="${(s.rollNo||n.rollNo||'').toLowerCase()}" data-bus="${(s.busNo||n.busNo||'').toLowerCase()}" data-status="inactive" style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||n.sid||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${H.esc(s.name||n.name||'Unknown')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||n.rollNo||'—')} · ${H.esc(s.busNo||n.busNo||'—')} · ${H.esc(n.time||'')}</div>
+        </div>
+        <span class="stu-badge badge-red">No Pass</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function buildAbsentList(list) {
+  let html = `<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>`;
+  // Bus filter tabs
+  const buses = [...new Set(list.map(s => s.busNo).filter(Boolean))].sort();
+  html += `<div class="tab-bar"><button class="tab-btn active" onclick="filterByBusTab('all',this)">All (${list.length})</button>`;
+  buses.forEach(b => {
+    const cnt = list.filter(s => s.busNo === b).length;
+    html += `<button class="tab-btn" onclick="filterByBusTab('${b}',this)">${H.esc(b)} (${cnt})</button>`;
+  });
+  html += `</div><div class="modal-list" id="modalList">`;
+  if (!list.length) {
+    html += '<div class="no-records"><div class="no-icon">🎉</div>Everyone boarded today!</div>';
+  } else {
+    list.forEach((s,i) => {
+      html += `<div class="stu-item"
+        data-name="${(s.name||'').toLowerCase()}"
+        data-roll="${(s.rollNo||'').toLowerCase()}"
+        data-bus="${(s.busNo||'').toLowerCase()}"
+        data-status="absent"
+        style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'—')} · ${H.esc(s.busNo||'—')} · ${H.esc(s.dept||'')}</div>
+        </div>
+        <span class="stu-badge badge-red">❌ Absent</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function filterByBusTab(bus, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#modalList .stu-item').forEach(el => {
+    el.style.display = (bus === 'all' || el.dataset.bus === bus.toLowerCase()) ? '' : 'none';
+  });
+}
+
+
+function buildPendingList(list) {
+  // Bus filter tabs
+  const buses = [...new Set(list.map(s => s.busNo).filter(Boolean))].sort();
+  let html = `<input class="modal-search" id="modalSearch" placeholder="🔍 Search name, roll, bus..." autocomplete="off"/>`;
+  html += `<div class="tab-bar"><button class="tab-btn active" onclick="filterByBusTab('all',this)">All (${list.length})</button>`;
+  buses.forEach(b => {
+    const cnt = list.filter(s => s.busNo === b).length;
+    html += `<button class="tab-btn" onclick="filterByBusTab('${b}',this)">${H.esc(b)} (${cnt})</button>`;
+  });
+  html += `</div><div class="modal-list" id="modalList">`;
+  if (!list.length) {
+    html += '<div class="no-records"><div class="no-icon">🎉</div>No pending students — everyone is accounted for!</div>';
+  } else {
+    list.forEach((s, i) => {
+      const gIcon = s.gender==='Male' ? '👦' : s.gender==='Female' ? '👧' : '';
+      html += `<div class="stu-item"
+        data-name="${(s.name||'').toLowerCase()}"
+        data-roll="${(s.rollNo||'').toLowerCase()}"
+        data-bus="${(s.busNo||'').toLowerCase()}"
+        data-status="pending"
+        style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${gIcon} ${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'—')} · ${H.esc(s.busNo||'—')} · ${H.esc(s.dept||'')}</div>
+        </div>
+        <span class="stu-badge" style="background:rgba(251,191,36,0.15);color:var(--amber);border:1px solid rgba(251,191,36,0.4)">⏳ Pending</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  return html;
+}
+
+function openBusPendingModal(busNo, gender) {
+  refreshCache();
+  const overlay = document.getElementById('modalOverlay');
+  const title   = document.getElementById('modalTitle');
+  const body    = document.getElementById('modalBody');
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  const boardedIds  = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass).map(b=>b.sid));
+  const absentIds   = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===_td).map(a=>a.sid));
+  const busStudents = _students.filter(s => s.busNo === busNo);
+
+  // Filter by gender if specified (Boys=Male, Girls=Female)
+  const genderLabel = gender === 'Male' ? '👦 Boys' : gender === 'Female' ? '👧 Girls' : 'All';
+  const filtered    = gender ? busStudents.filter(s => s.gender === gender) : busStudents;
+  const pending     = filtered.filter(s => !boardedIds.has(s.id) && !absentIds.has(s.id));
+  const boarded     = filtered.filter(s => boardedIds.has(s.id)).length;
+  const total       = filtered.length;
+
+  const genderTag = gender ? ` <span style="font-size:12px;color:var(--text2);font-weight:400">${genderLabel}</span>` : '';
+  title.innerHTML = `⏳ ${H.esc(busNo)}${genderTag} — Pending <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">${pending.length} / ${total}</span>`;
+
+  // Gender tab bar (only when showing all)
+  const tabBar = !gender ? '' : '';
+
+  let html = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:#fff">${total}</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px">${gender||'All'}</div>
+      </div>
+      <div style="text-align:center;background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);border-radius:10px;padding:10px">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--green)">${boarded}</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px">Boarded</div>
+      </div>
+      <div style="text-align:center;background:rgba(204,0,0,0.12);border:1px solid rgba(204,0,0,0.3);border-radius:10px;padding:10px">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--neon2)">${pending.length}</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px">Pending</div>
+      </div>
+    </div>
+    <input class="modal-search" id="modalSearch" placeholder="🔍 Search name or roll no..." autocomplete="off"/>
+    <div class="modal-list" id="modalList">`;
+
+  if (!pending.length) {
+    html += `<div class="no-records"><div class="no-icon">🎉</div>No pending ${genderLabel} students!</div>`;
+  } else {
+    pending.forEach((s,i) => {
+      const gColor = s.gender==='Male' ? 'var(--neon2)' : '#ff64b4';
+      const gIcon  = s.gender==='Male' ? '👦' : s.gender==='Female' ? '👧' : '';
+      html += `<div class="stu-item"
+        data-name="${(s.name||'').toLowerCase()}"
+        data-roll="${(s.rollNo||'').toLowerCase()}"
+        style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${gIcon} ${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'—')} · ${H.esc(s.boardingAt||s.dept||'—')}</div>
+        </div>
+        <span class="stu-badge" style="background:rgba(204,0,0,0.15);color:var(--neon2);border:1px solid rgba(204,0,0,0.4)">⏳ Pending</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  body.innerHTML = html;
+
+  const searchEl = document.getElementById('modalSearch');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      const q = searchEl.value.toLowerCase();
+      document.querySelectorAll('#modalList .stu-item').forEach(el => {
+        el.style.display = (el.dataset.name.includes(q)||el.dataset.roll.includes(q)) ? '' : 'none';
+      });
+    });
+  }
+}
+
+function openBusAbsentModal(busNo) {
+  refreshCache();
+  const overlay = document.getElementById('modalOverlay');
+  const title   = document.getElementById('modalTitle');
+  const body    = document.getElementById('modalBody');
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  const boardedIds = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass).map(b=>b.sid));
+  const busStudents = _students.filter(s => s.busNo === busNo);
+  const absent      = busStudents.filter(s => !boardedIds.has(s.id));
+  const total       = busStudents.length;
+
+  title.innerHTML = `❌ ${H.esc(busNo)} — Absent <span style="font-size:13px;color:var(--text2);font-weight:400;font-family:var(--font-body)">${absent.length} / ${total} students</span>`;
+
+  let html = `
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:10px">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:#fff">${total}</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px">Total</div>
+      </div>
+      <div style="text-align:center;background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);border-radius:10px;padding:10px">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--green)">${total - absent.length}</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px">Boarded</div>
+      </div>
+      <div style="text-align:center;background:rgba(255,68,85,0.12);border:1px solid rgba(255,68,85,0.3);border-radius:10px;padding:10px">
+        <div style="font-family:var(--font-head);font-size:22px;font-weight:800;color:var(--red)">${absent.length}</div>
+        <div style="font-size:9px;color:var(--text2);text-transform:uppercase;letter-spacing:0.4px">Absent</div>
+      </div>
+    </div>
+    <input class="modal-search" id="modalSearch" placeholder="🔍 Search name or roll no..." autocomplete="off"/>
+    <div class="modal-list" id="modalList">`;
+
+  if (!absent.length) {
+    html += '<div class="no-records"><div class="no-icon">🎉</div>Everyone in this bus boarded today!</div>';
+  } else {
+    absent.forEach((s,i) => {
+      html += `<div class="stu-item"
+        data-name="${(s.name||'').toLowerCase()}"
+        data-roll="${(s.rollNo||'').toLowerCase()}"
+        data-bus="${(s.busNo||'').toLowerCase()}"
+        style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'—')} · ${H.esc(s.boardingAt||s.dept||'—')}</div>
+        </div>
+        <span class="stu-badge badge-red">❌ Absent</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  body.innerHTML = html;
+
+  const searchEl = document.getElementById('modalSearch');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      const q = searchEl.value.toLowerCase();
+      document.querySelectorAll('#modalList .stu-item').forEach(el => {
+        el.style.display = (el.dataset.name.includes(q)||el.dataset.roll.includes(q)) ? '' : 'none';
+      });
+    });
+  }
+}
+
+/* ══════════════════════════════════
+   MODAL — BUS DETAIL
+══════════════════════════════════ */
+function openBusModal(busNo) {
+  refreshCache();
+  const overlay   = document.getElementById('modalOverlay');
+  const titleEl   = document.getElementById('modalTitle');
+  const body      = document.getElementById('modalBody');
+  overlay.classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+
+  const boardedIds = new Set(_boarding.filter(b=>b.date===_td&&!b.noPass).map(b=>b.sid));
+  const busStudents = _students.filter(s => s.busNo === busNo);
+  const boarded     = busStudents.filter(s => boardedIds.has(s.id));
+  const notBoarded  = busStudents.filter(s => !boardedIds.has(s.id));
+  const pct = busStudents.length ? Math.round(boarded.length / busStudents.length * 100) : 0;
+  const color = pct >= 80 ? 'var(--green)' : pct >= 40 ? 'var(--amber)' : 'var(--neon)';
+
+  titleEl.innerHTML = `🚍 ${H.esc(busNo)}`;
+
+  let html = `
+    <!-- Summary -->
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:16px">
+      <div style="text-align:center;background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:12px">
+        <div style="font-family:var(--font-head);font-size:24px;font-weight:800;color:#fff">${busStudents.length}</div>
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px">Total</div>
+      </div>
+      <div style="text-align:center;background:rgba(0,229,160,0.12);border:1px solid rgba(0,229,160,0.3);border-radius:10px;padding:12px">
+        <div style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--green)">${boarded.length}</div>
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px">Boarded</div>
+      </div>
+      <div style="text-align:center;background:rgba(255,68,85,0.12);border:1px solid rgba(255,68,85,0.3);border-radius:10px;padding:12px">
+        <div style="font-family:var(--font-head);font-size:24px;font-weight:800;color:var(--red)">${notBoarded.length}</div>
+        <div style="font-size:10px;color:var(--text2);text-transform:uppercase;letter-spacing:0.5px">Absent</div>
+      </div>
+    </div>
+    <!-- Progress -->
+    <div style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;font-size:11px;color:var(--text2);margin-bottom:6px">
+        <span>Boarding Progress</span>
+        <span style="color:${color};font-weight:700">${pct}%</span>
+      </div>
+      <div style="height:8px;background:var(--border);border-radius:4px;overflow:hidden">
+        <div style="height:100%;width:${pct}%;background:${color};border-radius:4px;transition:width 0.6s ease"></div>
+      </div>
+    </div>
+    <!-- Tabs + Search -->
+    <input class="modal-search" id="modalSearch" placeholder="🔍 Search name or roll no..." autocomplete="off"/>
+    <div class="tab-bar">
+      <button class="tab-btn active" onclick="filterBusTabs('all',this)">All (${busStudents.length})</button>
+      <button class="tab-btn" onclick="filterBusTabs('boarded',this)">Boarded (${boarded.length})</button>
+      <button class="tab-btn" onclick="filterBusTabs('absent',this)">Absent (${notBoarded.length})</button>
+    </div>
+    <div class="modal-list" id="modalList">`;
+
+  if (!busStudents.length) {
+    html += '<div class="no-records"><div class="no-icon">🚌</div>No active students for this bus</div>';
+  } else {
+    busStudents.forEach((s,i) => {
+      const isBoarded = boardedIds.has(s.id);
+      const rec       = _boarding.filter(b => b.sid===s.id && b.date===_td && !b.noPass).pop();
+      const time      = rec ? (rec.time||'') : '';
+      html += `<div class="stu-item"
+        data-name="${(s.name||'').toLowerCase()}"
+        data-roll="${(s.rollNo||'').toLowerCase()}"
+        data-tab="${isBoarded?'boarded':'absent'}"
+        style="animation-delay:${Math.min(i*0.03,0.5)}s;cursor:pointer" onclick="openStudentDetail('${H.esc(s.id||'')}')">
+        <div>
+          <div class="stu-name" style="color:var(--neon2)">${H.esc(s.name||'—')}</div>
+          <div class="stu-roll">${H.esc(s.rollNo||'—')} · ${H.esc(s.boardingAt||'—')}</div>
+        </div>
+        <span class="stu-badge ${isBoarded?'badge-green':'badge-red'}">${isBoarded?'✅ '+ time:'Absent'}</span>
+      </div>`;
+    });
+  }
+  html += '</div>';
+  body.innerHTML = html;
+
+  const searchEl = document.getElementById('modalSearch');
+  if (searchEl) {
+    searchEl.addEventListener('input', () => {
+      const q = searchEl.value.toLowerCase();
+      document.querySelectorAll('#modalList .stu-item').forEach(el => {
+        const match = el.dataset.name.includes(q) || el.dataset.roll.includes(q);
+        el.style.display = match ? '' : 'none';
+      });
+    });
+  }
+}
+
+/* ══════════════════════════════════
+   FILTER HELPERS
+══════════════════════════════════ */
+function filterModalList(q) {
+  q = q.toLowerCase();
+  document.querySelectorAll('#modalList .stu-item').forEach(el => {
+    const match = el.dataset.name.includes(q) || el.dataset.roll.includes(q) || el.dataset.bus.includes(q);
+    el.style.display = match ? '' : 'none';
+  });
+}
+
+function filterByStatus(status, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#modalList .stu-item').forEach(el => {
+    el.style.display = (status === 'all' || el.dataset.status === status) ? '' : 'none';
+  });
+}
+
+function filterBusTabs(tab, btn) {
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#modalList .stu-item').forEach(el => {
+    el.style.display = (tab === 'all' || el.dataset.tab === tab) ? '' : 'none';
+  });
+  // Re-apply search if any
+  const q = (document.getElementById('modalSearch')?.value||'').toLowerCase();
+  if (q) {
+    document.querySelectorAll('#modalList .stu-item').forEach(el => {
+      if (el.style.display !== 'none') {
+        const match = el.dataset.name.includes(q) || el.dataset.roll.includes(q);
+        el.style.display = match ? '' : 'none';
+      }
+    });
+  }
+}
+
+/* ══════════════════════════════════
+   CLOSE MODAL
+══════════════════════════════════ */
+function closeModal() {
+  document.getElementById('modalOverlay').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+function closeModalOnBg(e) {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+
+/* Drive folder navigation handled by openQuickFolder() below */
+
+async function openDriveFolder(folderKey) {
+  const url = H.getSheetUrl();
+  if (!url) { showToast('⚠ Sheet URL not configured in Admin → Google Sheet', 'error'); return; }
+
+  const td = H.today();
+  // Build safe element id (replace / with _)
+  const elId = 'df_link_' + folderKey.replace(/\//g, '_');
+  const linkEl = document.getElementById(elId) || document.getElementById('df_link_' + folderKey);
+  if (linkEl) linkEl.textContent = '🔄 Opening...';
+
+  try {
+    const res  = await fetch(url + '?action=getSubFolderUrl&date=' + td + '&folder=' + encodeURIComponent(folderKey));
+    const json = await res.json();
+    if (json.status === 'ok' && json.url) {
+      window.open(json.url, '_blank');
+      if (linkEl) linkEl.textContent = '✅ Opened';
+      showToast('📂 ' + folderKey + ' opened!', 'success');
+    } else {
+      if (linkEl) linkEl.textContent = '📂 Open';
+      showToast('❌ ' + (json.message||'Could not open'), 'error');
+    }
+  } catch(e) {
+    if (linkEl) linkEl.textContent = '📂 Open';
+    showToast('❌ Cannot reach Apps Script', 'error');
+  }
+}
+
+async function generateAllFolders() {
+  const url = H.getSheetUrl();
+  if (!url) { showToast('⚠ Sheet URL not configured', 'error'); return; }
+  const busFilter = (document.getElementById('driveBusFilter')?.value) || 'ALL';
+  const label = busFilter === 'ALL' ? 'all buses' : busFilter;
+  showToast('🔄 Generating folders for ' + label + '...', 'info');
+  const msgEl = null; // Status shown via toast
+  if (msgEl) msgEl.textContent = '⏳ Creating folders in Drive for ' + label + '...';
+  try {
+    const payload = { action: 'createDailyFolders', date: H.today() };
+    if (busFilter !== 'ALL') payload.bus = busFilter;
+    const res  = await fetch(url, {method:'POST', body:JSON.stringify(payload)});
+    const json = await res.json();
+    if (json.status === 'ok') {
+      showToast('✅ ' + json.message, 'success');
+      if (msgEl) msgEl.textContent = '✅ ' + json.message;
+    } else {
+      showToast('❌ ' + (json.message||'Failed'), 'error');
+      if (msgEl) msgEl.textContent = '❌ ' + (json.message||'Failed');
+    }
+  } catch(e) {
+    showToast('❌ Cannot reach Apps Script', 'error');
+    if (msgEl) msgEl.textContent = '❌ Cannot reach Apps Script';
+  }
+}
+
+function showToast(msg, type='success') {
+  const el = document.getElementById('toast');
+  el.textContent = msg; el.className = 'toast ' + type;
+  setTimeout(() => { el.className = 'toast hidden'; }, 3200);
+}
+
+/* ══════════════════════════════════
+   QUICK BUS FOLDER MODAL
+══════════════════════════════════ */
+let _qbfBus = '';
+let _qbfStudents = [], _qbfBoardedIds = new Set(), _qbfAbsentIds = new Set();
+
+function openBusFolderQuick(bus) {
+  _qbfBus = bus;
+  document.getElementById('qbfTitle').textContent = '\uD83D\uDE8C ' + bus;
+  ['boys_with','boys_without','girls_with','girls_without'].forEach(k => {
+    const el = document.getElementById('qbf_' + k);
+    if (el) el.textContent = 'Open →';
+  });
+  document.getElementById('qbfStatus').textContent = '';
+  document.getElementById('qbfStudentPanel').style.display = 'none';
+
+  const td = H.today();
+  _qbfStudents   = H.getStudents().filter(s => s.busNo === bus);
+  _qbfBoardedIds = new Set(H.getBoarding().filter(b => b.date === td && !b.noPass).map(b => b.sid));
+  _qbfAbsentIds  = new Set(H.getAbsent().filter(a => a.date === td).map(a => a.sid));
+
+  const total   = _qbfStudents.length;
+  const boarded = _qbfStudents.filter(s => _qbfBoardedIds.has(s.id)).length;
+  const absent  = _qbfStudents.filter(s => _qbfAbsentIds.has(s.id)).length;
+  const pending = total - boarded - absent;
+  const boys    = _qbfStudents.filter(s => s.gender === 'Male').length;
+  const girls   = _qbfStudents.filter(s => s.gender === 'Female').length;
+
+  const nopassToday2 = H.getNoPass().filter(n => n.date === td);
+  const nopassIds2   = new Set(nopassToday2.filter(n=>n.sid).map(n=>n.sid));
+
+  // Boys breakdown
+  const boysStudents = _qbfStudents.filter(s => s.gender === 'Male');
+  const boysWithPass = boysStudents.filter(s => _qbfBoardedIds.has(s.id)).length;
+  const boysNoPass   = nopassToday2.filter(n => { const st = _qbfStudents.find(x=>x.id===n.sid)||{}; return st.gender==='Male'; }).length;
+
+  // Girls breakdown
+  const girlsStudents = _qbfStudents.filter(s => s.gender === 'Female');
+  const girlsWithPass = girlsStudents.filter(s => _qbfBoardedIds.has(s.id)).length;
+  const girlsNoPass   = nopassToday2.filter(n => { const st = _qbfStudents.find(x=>x.id===n.sid)||{}; return st.gender==='Female'; }).length;
+
+  document.getElementById('qbfTotalCount').textContent   = total;
+  document.getElementById('qbfBoardedCount').textContent = boarded;
+  document.getElementById('qbfPendingCount').textContent = pending;
+  document.getElementById('qbfAbsentCount').textContent  = absent;
+  document.getElementById('qbfBoysCount').textContent    = boys  + ' students';
+  document.getElementById('qbfGirlsCount').textContent   = girls + ' students';
+
+  // With/Without pass counts
+  const el_bwp = document.getElementById('qbf_boys_with_count');
+  const el_bwop = document.getElementById('qbf_boys_without_count');
+  const el_gwp = document.getElementById('qbf_girls_with_count');
+  const el_gwop = document.getElementById('qbf_girls_without_count');
+  if (el_bwp)  el_bwp.textContent  = boysWithPass;
+  if (el_bwop) el_bwop.textContent = boysNoPass;
+  if (el_gwp)  el_gwp.textContent  = girlsWithPass;
+  if (el_gwop) el_gwop.textContent = girlsNoPass;
+
+  document.getElementById('quickBusFolderModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function renderQbfStudentList(type) {
+  const panel   = document.getElementById('qbfStudentPanel');
+  const titleEl = document.getElementById('qbfStudentPanelTitle');
+  const listEl  = document.getElementById('qbfStudentList');
+  if (!panel || !titleEl || !listEl) return;
+
+  let filtered, titleText, icon, badgeStyle, badgeText;
+  if (type === 'boys') {
+    filtered  = _qbfStudents.filter(s => s.gender === 'Male');
+    titleText = '🤵‍♂️ Boys';
+    icon = '🤵‍♂️';
+    badgeStyle = 'background:rgba(204,0,0,0.15);color:var(--neon2);border:1px solid rgba(204,0,0,0.4)';
+    badgeText  = 'Boy';
+  } else if (type === 'girls') {
+    filtered  = _qbfStudents.filter(s => s.gender === 'Female');
+    titleText = '🙍‍♀️ Girls';
+    icon = '🙍‍♀️';
+    badgeStyle = 'background:rgba(255,100,180,0.15);color:#ff64b4;border:1px solid rgba(255,100,180,0.4)';
+    badgeText  = 'Girl';
+  } else if (type === 'total') {
+    filtered  = _qbfStudents;
+    titleText = '\uD83D\uDC65 All Students';
+    icon = '\uD83D\uDC64';
+    badgeStyle = 'background:rgba(255,255,255,0.07);color:var(--text2);border:1px solid var(--border)';
+    badgeText  = 'Student';
+  } else if (type === 'boarded') {
+    filtered  = _qbfStudents.filter(s => _qbfBoardedIds.has(s.id));
+    titleText = '\u2705 Boarded';
+    icon = '\u2705';
+    badgeStyle = 'background:rgba(0,229,160,0.15);color:var(--green);border:1px solid rgba(0,229,160,0.4)';
+    badgeText  = 'Boarded';
+  } else if (type === 'pending') {
+    filtered  = _qbfStudents.filter(s => !_qbfBoardedIds.has(s.id) && !_qbfAbsentIds.has(s.id));
+    titleText = '\u23F3 Pending';
+    icon = '\u23F3';
+    badgeStyle = 'background:rgba(204,0,0,0.15);color:var(--neon2);border:1px solid rgba(204,0,0,0.4)';
+    badgeText  = 'Pending';
+  } else if (type === 'absent') {
+    filtered  = _qbfStudents.filter(s => _qbfAbsentIds.has(s.id));
+    titleText = '\u274C Absent';
+    icon = '\u274C';
+    badgeStyle = 'background:rgba(255,68,85,0.15);color:var(--red);border:1px solid rgba(255,68,85,0.4)';
+    badgeText  = 'Absent';
+  } else if (type === 'boys_withpass') {
+    filtered  = _qbfStudents.filter(s => s.gender === 'Male' && _qbfBoardedIds.has(s.id));
+    titleText = '✅ Boys — With Pass';
+    icon = '🤵‍♂️';
+    badgeStyle = 'background:rgba(0,229,160,0.15);color:var(--green);border:1px solid rgba(0,229,160,0.4)';
+    badgeText  = 'With Pass';
+  } else if (type === 'boys_nopass') {
+    const _nopassToday = H.getNoPass().filter(n => n.date === H.today());
+    const _nopassSids  = new Set(_nopassToday.filter(n=>n.sid).map(n=>n.sid));
+    filtered  = _qbfStudents.filter(s => s.gender === 'Male' && _nopassSids.has(s.id));
+    titleText = '🚫 Boys — Without Pass';
+    icon = '🤵‍♂️';
+    badgeStyle = 'background:rgba(255,68,85,0.15);color:var(--red);border:1px solid rgba(255,68,85,0.4)';
+    badgeText  = 'No Pass';
+  } else if (type === 'girls_withpass') {
+    filtered  = _qbfStudents.filter(s => s.gender === 'Female' && _qbfBoardedIds.has(s.id));
+    titleText = '✅ Girls — With Pass';
+    icon = '🙍‍♀️';
+    badgeStyle = 'background:rgba(0,229,160,0.15);color:var(--green);border:1px solid rgba(0,229,160,0.4)';
+    badgeText  = 'With Pass';
+  } else if (type === 'girls_nopass') {
+    const _nopassToday2 = H.getNoPass().filter(n => n.date === H.today());
+    const _nopassSids2  = new Set(_nopassToday2.filter(n=>n.sid).map(n=>n.sid));
+    filtered  = _qbfStudents.filter(s => s.gender === 'Female' && _nopassSids2.has(s.id));
+    titleText = '🚫 Girls — Without Pass';
+    icon = '🙍‍♀️';
+    badgeStyle = 'background:rgba(255,68,85,0.15);color:var(--red);border:1px solid rgba(255,68,85,0.4)';
+    badgeText  = 'No Pass';
+  } else { return; }
+
+  titleEl.innerHTML = titleText + ' &mdash; ' + H.esc(_qbfBus) +
+    ' <span style="font-size:10px;font-weight:400;color:var(--text3);font-family:var(--font-body)">' +
+    filtered.length + ' student' + (filtered.length !== 1 ? 's' : '') + '</span>';
+
+  const headerColors = { boys:'rgba(204,0,0,0.15)', girls:'rgba(255,100,180,0.12)', total:'var(--surface2)', boarded:'rgba(0,229,160,0.1)', pending:'rgba(204,0,0,0.1)', absent:'rgba(255,68,85,0.1)', boys_withpass:'rgba(0,229,160,0.12)', boys_nopass:'rgba(255,68,85,0.1)', girls_withpass:'rgba(0,229,160,0.12)', girls_nopass:'rgba(255,68,85,0.1)' };
+  document.getElementById('qbfStudentPanelHeader').style.background = headerColors[type] || 'var(--surface2)';
+  panel.style.display = '';
+
+  if (!filtered.length) {
+    const msgs = { boys:'👦 No boys in this bus', girls:'👧 No girls in this bus', boarded:'\u23F3 No one boarded yet', pending:'\uD83C\uDF89 All students boarded!', absent:'\u2705 No absent students', total:'\uD83D\uDCED No students in this bus', boys_withpass:'No boys boarded with pass yet', boys_nopass:'No boys without pass today', girls_withpass:'No girls boarded with pass yet', girls_nopass:'No girls without pass today' };
+    listEl.innerHTML = '<div style="color:var(--text3);font-size:12px;text-align:center;padding:14px 0">' + (msgs[type] || 'No records') + '</div>';
+    return;
+  }
+
+  const td2 = H.today();
+  const bTimes = {};
+  H.getBoarding().filter(b => b.date === td2).forEach(b => { bTimes[b.sid] = b.time; });
+
+  listEl.innerHTML = filtered.map((s, i) => {
+    const bTime = bTimes[s.id] ? ' &middot; \u2705 ' + bTimes[s.id] : '';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 8px;' +
+      'background:var(--surface);border:1px solid var(--border);border-radius:7px;' +
+      'animation:fadeUp 0.15s ease both;animation-delay:' + Math.min(i * 0.025, 0.4) + 's">' +
+      '<span style="font-size:13px;flex-shrink:0">' + icon + '</span>' +
+      '<div style="flex:1;min-width:0;cursor:pointer" onclick="openStudentDetail(\'' + H.esc(s.id||'') + '\')">' +
+        '<div style="font-size:12px;font-weight:700;color:var(--neon2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">' + H.esc(s.name) + '</div>' +
+        '<div style="font-size:10px;color:var(--text2);margin-top:1px">' +
+          H.esc(s.rollNo || '—') +
+          (s.gender ? ' &middot; ' + H.esc(s.gender) : '') +
+          (s.boardingAt ? ' &middot; ' + H.esc(s.boardingAt) : '') +
+          bTime +
+        '</div>' +
+      '</div>' +
+      '<span style="font-size:10px;border-radius:5px;padding:2px 6px;flex-shrink:0;' + badgeStyle + '">' + badgeText + '</span>' +
+      '</div>';
+  }).join('');
+}
+
+function renderQbfPendingList() { renderQbfStudentList('pending'); }
+
+
+
+function closeQuickBusFolderModal() {
+  document.getElementById('quickBusFolderModal').classList.add('hidden');
+  document.body.style.overflow = '';
+  _qbfBus = '';
+}
+
+async function openQuickFolder(gender, passType) {
+  if (!_qbfBus) return;
+  const url = H.getSheetUrl();
+  if (!url) { showToast('⚠ Sheet URL not configured in Admin', 'error'); return; }
+
+  const busKey    = _qbfBus.replace(/\s+/g, '_');
+  const folderKey = busKey + '/' + gender + '/' + passType;
+  const elKey     = 'qbf_' + gender.toLowerCase() + '_' + (passType === 'With_Pass' ? 'with' : 'without');
+  const linkEl    = document.getElementById(elKey);
+  const statusEl  = document.getElementById('qbfStatus');
+
+  if (linkEl) linkEl.textContent = '🔄 Opening...';
+  statusEl.textContent = '';
+
+  try {
+    const td  = H.today();
+    const res = await fetch(url + '?action=getSubFolderUrl&date=' + td + '&folder=' + encodeURIComponent(folderKey));
+    const json = await res.json();
+    if (json.status === 'ok' && json.url) {
+      window.open(json.url, '_blank');
+      if (linkEl) linkEl.textContent = '✅ Opened';
+      statusEl.style.color = 'var(--green)';
+      statusEl.textContent = '✅ ' + gender + ' / ' + passType.replace('_',' ') + ' opened!';
+      showToast('📂 ' + _qbfBus + ' › ' + gender + ' › ' + passType.replace('_',' ') + ' opened!', 'success');
+    } else {
+      if (linkEl) linkEl.textContent = 'Open →';
+      statusEl.style.color = 'var(--red)';
+      statusEl.textContent = '❌ ' + (json.message || 'Could not open folder');
+      showToast('❌ ' + (json.message || 'Could not open'), 'error');
+    }
+  } catch(e) {
+    if (linkEl) linkEl.textContent = 'Open →';
+    statusEl.style.color = 'var(--red)';
+    statusEl.textContent = '❌ Cannot reach Apps Script';
+    showToast('❌ Cannot reach Apps Script', 'error');
+  }
+}
+
+
+
+/* ══════════════════════════════════
+   STUDENT DETAIL MODAL
+══════════════════════════════════ */
+function openStudentDetail(sid) {
+  if (!sid) return;
+  refreshCache();
+  const s = _students.find(x => x.id === sid);
+  if (!s) { showToast('Student not found', 'error'); return; }
+
+  const td = H.today();
+  const boardedIds = new Set(_boarding.filter(b=>b.date===td&&!b.noPass).map(b=>b.sid));
+  const absentIds  = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===td).map(a=>a.sid));
+  const isBoarded  = boardedIds.has(s.id);
+  const isAbsent   = absentIds.has(s.id);
+  const isNoPass   = _nopass.some(n=>n.sid===s.id&&n.date===td);
+  const expired    = s.periodTo && s.periodTo < td;
+
+  let todayStatus, todayColor, todayBadge;
+  if (isBoarded)     { todayStatus='✅ Present (With Pass)'; todayColor='var(--green)';  todayBadge='badge-green'; }
+  else if (isNoPass) { todayStatus='🚫 No Pass Entry';       todayColor='var(--red)';   todayBadge='badge-red'; }
+  else if (isAbsent) { todayStatus='❌ Absent';              todayColor='var(--red)';   todayBadge='badge-red'; }
+  else               { todayStatus='⏳ Pending';             todayColor='var(--neon2)'; todayBadge=''; }
+
+  const bRec = _boarding.filter(b=>b.sid===s.id&&b.date===td&&!b.noPass).pop();
+  const boardTime = bRec ? bRec.time : '—';
+
+  const noPassRec = _nopass.filter(n=>n.sid===s.id&&n.date===td).pop();
+  const noPassTime = noPassRec ? noPassRec.time : '—';
+
+  // Generate QR data for back side
+  const qrData = [s.rollNo||s.id, s.name||'', s.busNo||'', s.dept||'', s.year||'', s.college||'MCE'].join('|');
+  const qrUrl  = 'https://api.qrserver.com/v1/create-qr-code/?size=120x120&data=' + encodeURIComponent(qrData);
+  const passStatusColor = expired ? '#ef4444' : s.feePaid ? '#00e5a0' : '#ef4444';
+  const passStatusText  = expired ? 'EXPIRED' : s.feePaid ? 'PAID' : 'UNPAID';
+  const collegeShort    = H.esc(s.college||'MCE');
+  const yearLabel       = H.esc(s.year||'—');
+  const photoSrc        = s.photo || '';
+
+  document.getElementById('sdTitle').innerHTML = '🪪 ' + H.esc(s.name||'Student');
+
+  // ── Build same ATM-style pass card as students.html / pass-checker.html ──
+  var _sdDefaults = {
+    collegeName:'MAHENDRA', subtitle:'Educational Institutions',
+    location:'Salem & Namakkal', logoText:'MHNDRA',
+    headerColor:'#0a0a4a', headerColor2:'#1c1c80',
+    cardIdLabel:'Card ID', cardIdPrefix:'MBP-', showCardId:true,
+    showCollege:true, showDept:true, showYear:true, showBoarding:true,
+    showRollNo:true, showPhoto:true, showValidity:true, showBusNo:true,
+    photoWidth:26, photoHeight:100,
+    backInstitution:'Mahendra Educational Institutions',
+    backLocation:'Salem & Namakkal',
+    backFooter:'Non-transferable · Report loss to Transport Dept',
+    backColor1:'#080830', backColor2:'#10105a', backColor3:'#080838',
+    tmLabel:'Transport Manager Sign', stuSigLabel:'Student Signature'
+  };
+  var _sdSaved = {};
+  try { _sdSaved = JSON.parse(localStorage.getItem('bus_pass_settings')||'null')||{}; } catch(e2){}
+  var SD = Object.assign({}, _sdDefaults, _sdSaved);
+  var _sdLogo   = localStorage.getItem('bus_pass_logo')    || null;
+  var _sdBgUrl  = localStorage.getItem('bus_pass_bg')      || null;
+  var _sdBgBack = localStorage.getItem('bus_pass_back_bg') || null;
+
+  var sdHdrGrad  = 'linear-gradient(135deg,'+SD.headerColor+' 0%,'+SD.headerColor2+' 100%)';
+  var sdBackGrad = 'linear-gradient(145deg,'+SD.backColor1+' 0%,'+SD.backColor2+' 50%,'+SD.backColor3+' 100%)';
+
+  var sdLogoHTML = _sdLogo
+    ? '<img src="'+_sdLogo+'" style="width:100%;height:100%;object-fit:contain;border-radius:50%;" alt="logo"/>'
+    : '<div style="text-align:center;line-height:1.15;"><div style="font-size:5px;font-weight:900;color:'+SD.headerColor+';letter-spacing:-0.2px;">'+SD.logoText+'</div><div style="font-size:3.5px;color:'+SD.headerColor+';">EDU.INST.</div></div>';
+
+  var sdPhotoBoxHTML = photoSrc
+    ? '<img src="'+photoSrc+'" style="width:100%;height:100%;object-fit:cover;" alt="Photo"/>'
+    : '<svg xmlns="http://www.w3.org/2000/svg" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" stroke-width="1.5"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>';
+
+  var rollClean2 = (s.rollNo||'').toUpperCase().replace(/\s/g,'');
+  var busClean2  = (s.busNo||'').toUpperCase().replace(/\s/g,'');
+  var sdPassId   = SD.cardIdPrefix + busClean2+'-'+(rollClean2||'PASS')+'-'+new Date().getFullYear();
+
+  function _sdFmtDate(ds){ if(!ds) return ''; try{ return new Date(ds).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}); }catch(e3){return ds;} }
+  var sdPeriodStr = (s.periodFrom && s.periodTo) ? _sdFmtDate(s.periodFrom)+' – '+_sdFmtDate(s.periodTo) : (s.periodFrom ? 'From '+_sdFmtDate(s.periodFrom) : (s.periodTo ? 'To '+_sdFmtDate(s.periodTo) : '—'));
+
+  var sdFeePaid = !!s.feePaid;
+  var sdValidStripBg  = sdFeePaid ? 'linear-gradient(90deg,rgba(16,185,129,0.12),rgba(16,185,129,0.05))' : 'linear-gradient(90deg,rgba(239,68,68,0.1),rgba(239,68,68,0.03))';
+  var sdValidStripBdr = sdFeePaid ? '0.3mm solid rgba(16,185,129,0.3)' : '0.3mm solid rgba(239,68,68,0.3)';
+  var sdValidLblClr   = sdFeePaid ? '#065f46' : '#991b1b';
+  var sdValidLblTxt   = sdFeePaid ? '✓ PASS VALID' : '✕ NOT VALID';
+  var sdBackBadgeBg   = sdFeePaid ? 'rgba(16,185,129,0.15)' : 'rgba(239,68,68,0.1)';
+  var sdBackBadgeBdr  = sdFeePaid ? '0.3mm solid rgba(16,185,129,0.4)' : '0.3mm solid rgba(239,68,68,0.45)';
+  var sdBackBadgeClr  = sdFeePaid ? '#34d399' : '#f87171';
+  var sdBackBadgeTxt  = sdFeePaid ? '✓ Fees Paid — Pass Valid' : '✕ Fees Unpaid — Not Valid';
+
+  var sdTmSigHTML = (function(){ try{ var sigs=JSON.parse(localStorage.getItem('bus_tm_signatures')||'{}'); var sig=sigs[s.id||'']; return sig&&sig.dataUrl ? '<img src="'+sig.dataUrl+'" style="max-height:26px;max-width:100%;object-fit:contain;" alt="TM Sig"/>' : '<div style="font-size:7px;color:rgba(255,255,255,0.18);font-style:italic;">Not yet signed</div>'; }catch(e4){ return '<div style="font-size:7px;color:rgba(255,255,255,0.18);font-style:italic;">Not yet signed</div>'; } })();
+  var sdStuSigHTML = s.signature ? '<img src="'+s.signature+'" style="max-height:20px;max-width:100%;object-fit:contain;filter:brightness(0);" alt="Stu Sig"/>' : '<div style="font-size:8px;color:rgba(255,255,255,0.15);letter-spacing:3px;">__________</div>';
+
+  function _safeVal2(v){ return (v && v !== '—' && v !== '-') ? String(v).replace(/[^\x20-\x7E]/g,'?') : ''; }
+  var sdQrPayload = JSON.stringify({
+    n:_safeVal2(s.name), r:_safeVal2(s.rollNo),
+    rn:_safeVal2(s.regNo), d:_safeVal2(s.dept), y:_safeVal2(s.year),
+    b:_safeVal2(s.busNo), bp:_safeVal2(s.boardingAt),
+    fp:sdFeePaid?1:0, college:_safeVal2(s.college||'MCE')
+  });
+
+  var sdCardHTML =
+    '<style>'
+    + '@keyframes sdFadeIn{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}'
+    + '.sd2-card{width:min(340px,calc(100vw - 48px));height:215px;border-radius:14px;overflow:hidden;position:relative;font-family:Arial,sans-serif;flex-shrink:0;display:flex;flex-direction:column}'
+    + '@media(max-width:380px){.sd2-card{width:calc(100vw - 48px);height:185px;}}'
+    + '</style>'
+    + '<div style="display:flex;flex-direction:column;align-items:center;gap:12px;animation:sdFadeIn 0.22s ease both;font-family:Arial,sans-serif;width:100%;box-sizing:border-box;margin-bottom:16px;">'
+    + '<div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:center;">'
+    +   '<button id="sd2_frontBtn" onclick="sd2ShowFront()" style="padding:5px 14px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid rgba(0,245,255,0.5);background:rgba(0,245,255,0.12);color:#00f0ff;font-family:inherit">◀ FRONT</button>'
+    +   '<button id="sd2_backBtn"  onclick="sd2ShowBack()"  style="padding:5px 14px;border-radius:20px;font-size:11px;font-weight:800;cursor:pointer;border:1px solid #222250;background:transparent;color:#4a5580;font-family:inherit">BACK ▶</button>'
+    + '</div>'
+    // FRONT
+    + '<div id="sd2_front" class="sd2-card" style="background:'+(_sdBgUrl?'url('+_sdBgUrl+') center/cover':'#ffffff')+';box-shadow:0 0 0 1.5px #1a1a4a,0 24px 64px rgba(0,0,0,0.85),0 0 40px rgba(0,245,255,0.07);">'
+    +   '<div style="position:absolute;bottom:-30px;right:-20px;width:140px;height:200px;background:linear-gradient(160deg,'+SD.headerColor+','+SD.headerColor2+');transform:rotate(-14deg);border-radius:12px;opacity:0.05;pointer-events:none"></div>'
+    +   '<div style="background:'+sdHdrGrad+';height:52px;display:flex;align-items:center;padding:0 12px;gap:8px;position:relative;overflow:hidden;flex-shrink:0;">'
+    +     '<div style="position:absolute;bottom:0;left:0;right:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.25),transparent)"></div>'
+    +     '<div style="width:34px;height:34px;border-radius:50%;background:#fff;border:1px solid rgba(255,255,255,0.25);display:flex;align-items:center;justify-content:center;flex-shrink:0;">'+sdLogoHTML+'</div>'
+    +     '<div style="flex:1;min-width:0;">'
+    +       '<div style="font-size:13px;font-weight:900;color:#fff;letter-spacing:3px;line-height:1.1;font-family:Arial Black,sans-serif;">'+SD.collegeName+'</div>'
+    +       '<div style="font-size:7px;color:#b0c0ff;letter-spacing:1px;text-transform:uppercase;margin-top:1px;">'+SD.subtitle+'</div>'
+    +       '<div style="font-size:6px;color:#6878b8;margin-top:1px;">'+SD.location+'</div>'
+    +     '</div>'
+    +     '<div style="background:rgba(255,255,255,0.13);border:1px solid rgba(255,255,255,0.28);border-radius:6px;padding:4px 8px;flex-shrink:0;"><div style="font-size:8px;font-weight:900;color:#fff;letter-spacing:2px;text-transform:uppercase;">BUS PASS</div></div>'
+    +   '</div>'
+    +   '<div style="display:flex;padding:8px 10px 4px;gap:8px;flex:1;min-height:0;overflow:hidden;">'
+    +     '<div style="flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;">'
+    +       '<div><div style="font-size:6.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:1px;">Name</div><div style="font-size:12px;font-weight:800;color:#0a0a2a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border-bottom:1px solid #e5e7eb;padding-bottom:2px;line-height:1.2;">'+(s.name||'—')+'</div></div>'
+    +       '<div style="display:grid;grid-template-columns:1.7fr 1fr;gap:6px;">'
+    +         '<div><div style="font-size:6.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:1px;">Dept</div><div style="font-size:9px;font-weight:800;color:#0a0a2a;border-bottom:1px solid #e5e7eb;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(s.dept||'—')+'</div></div>'
+    +         '<div><div style="font-size:6.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:1px;">Year</div><div style="font-size:9px;font-weight:800;color:#0a0a2a;border-bottom:1px solid #e5e7eb;padding-bottom:2px;">'+(s.year?'Year '+s.year:'—')+'</div></div>'
+    +       '</div>'
+    +       '<div><div style="font-size:6.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:1px;">College</div><div style="font-size:8.5px;font-weight:700;color:#0a0a2a;border-bottom:1px solid #e5e7eb;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(s.college||'MCE')+'</div></div>'
+    +       '<div style="display:grid;grid-template-columns:1fr 1.8fr;gap:6px;">'
+    +         '<div><div style="font-size:6.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:1px;">Bus No</div><div style="font-size:11px;font-weight:900;color:#0a0a4a;border-bottom:1px solid #e5e7eb;padding-bottom:2px;">'+(s.busNo||'—')+'</div></div>'
+    +         '<div><div style="font-size:6.5px;color:#6b7280;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:1px;">Boarding At</div><div style="font-size:8.5px;font-weight:700;color:#0a0a2a;border-bottom:1px solid #e5e7eb;padding-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(s.boardingAt||'—')+'</div></div>'
+    +       '</div>'
+    +     '</div>'
+    +     '<div style="width:26%;flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;">'
+    +       '<div style="width:100%;height:60%;border:2px solid #1c1c80;border-radius:8px;background:#f0f2ff;overflow:hidden;display:flex;align-items:center;justify-content:center;box-sizing:border-box;">'+sdPhotoBoxHTML+'</div>'
+    +       '<div style="text-align:center;width:100%;background:#f0f2ff;border-radius:5px;padding:2px 3px;border:1px solid #dde0ff;"><div style="font-size:5.5px;color:#6878b8;text-transform:uppercase;letter-spacing:0.4px;font-weight:800;">Roll No</div><div style="font-size:9px;font-weight:900;color:#1c1c80;letter-spacing:0.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+(s.rollNo||'—')+'</div></div>'
+    +       '<div style="text-align:center;width:100%;background:#f0f2ff;border-radius:5px;padding:2px 3px;border:1px solid #dde0ff;"><div style="font-size:5.5px;color:#6878b8;text-transform:uppercase;letter-spacing:0.4px;font-weight:800;">'+SD.cardIdLabel+'</div><div style="font-size:7px;font-weight:800;color:#3a3a8a;letter-spacing:0.3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">'+sdPassId+'</div></div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div style="background:'+sdValidStripBg+';border-top:'+sdValidStripBdr+';padding:3px 10px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;">'
+    +     '<span style="font-size:7px;font-weight:900;color:'+sdValidLblClr+';letter-spacing:0.5px;text-transform:uppercase;">'+sdValidLblTxt+'</span>'
+    +     '<span style="font-size:6.5px;color:#9ca3af;font-weight:700;">'+sdPeriodStr+'</span>'
+    +   '</div>'
+    + '</div>'
+    // BACK
+    + '<div id="sd2_back" class="sd2-card" style="display:none;background:'+(_sdBgBack?'url('+_sdBgBack+') center/cover':sdBackGrad)+';box-shadow:0 0 0 1.5px #1a1a4a,0 24px 64px rgba(0,0,0,0.85);">'
+    +   '<div style="background:rgba(255,255,255,0.04);border-bottom:1px solid rgba(255,255,255,0.08);padding:5px 12px;display:flex;align-items:center;justify-content:space-between;flex-shrink:0;"><div style="font-size:8px;font-weight:900;color:#a0b0ff;letter-spacing:2px;text-transform:uppercase;">'+SD.backInstitution+'</div><div style="font-size:6.5px;color:#505898;letter-spacing:0.5px;">'+SD.backLocation+'</div></div>'
+    +   '<div style="display:flex;flex:1;min-height:0;padding:8px 10px;gap:8px;overflow:hidden;">'
+    +     '<div style="flex-shrink:0;display:flex;flex-direction:column;align-items:center;gap:3px;">'
+    +       '<div style="font-size:7px;font-weight:900;color:#7080c0;letter-spacing:0.8px;text-transform:uppercase;text-align:center;margin-bottom:1px;">No. <span style="color:#a0b0ff;font-family:Courier New,monospace;font-size:8px;">'+sdPassId+'</span></div>'
+    +       '<div style="background:#fff;border-radius:5px;padding:4px;box-shadow:0 0 12px rgba(0,200,255,0.18);"><div id="sd2_qrCanvas" style="width:76px;height:76px;display:flex;align-items:center;justify-content:center;"></div></div>'
+    +       '<div style="font-size:6px;color:#505898;letter-spacing:0.6px;text-transform:uppercase;">Scan to verify</div>'
+    +     '</div>'
+    +     '<div style="flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;justify-content:space-between;">'
+    +       '<div style="padding:3px 6px;border-radius:4px;font-size:7px;font-weight:800;letter-spacing:0.5px;text-transform:uppercase;text-align:center;background:'+sdBackBadgeBg+';border:'+sdBackBadgeBdr+';color:'+sdBackBadgeClr+'">'+sdBackBadgeTxt+'</div>'
+    +       '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:3px 7px;"><div style="font-size:6px;color:#505898;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:1px;">Valid Period</div><div style="font-size:8px;font-weight:800;color:#c0d0ff;">'+sdPeriodStr+'</div></div>'
+    +       '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:3px 7px;text-align:center;"><div style="font-size:6px;color:#505898;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:2px;">'+SD.tmLabel+'</div><div style="height:28px;display:flex;align-items:center;justify-content:center;">'+sdTmSigHTML+'</div><div style="margin-top:2px;height:1px;background:rgba(255,255,255,0.12);width:80%;margin-left:auto;margin-right:auto;"></div></div>'
+    +       '<div style="background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.12);border-radius:4px;padding:3px 7px;text-align:center;"><div style="font-size:6px;color:#505898;text-transform:uppercase;letter-spacing:0.5px;font-weight:800;margin-bottom:2px;">'+SD.stuSigLabel+'</div><div style="height:22px;display:flex;align-items:center;justify-content:center;">'+sdStuSigHTML+'</div><div style="margin-top:2px;height:1px;background:rgba(255,255,255,0.12);width:80%;margin-left:auto;margin-right:auto;"></div></div>'
+    +     '</div>'
+    +   '</div>'
+    +   '<div style="background:rgba(255,255,255,0.03);border-top:1px solid rgba(255,255,255,0.07);padding:4px 12px;flex-shrink:0;"><div style="font-size:6px;color:#2a2a60;letter-spacing:0.5px;">'+SD.backFooter+'</div></div>'
+    + '</div>'
+    + '</div>';
+
+  document.getElementById('sdBody').innerHTML = sdCardHTML + `
+    <!-- Today Status Banner -->
+    <div style="background:${isBoarded?'rgba(0,229,160,0.1)':isNoPass||isAbsent?'rgba(255,68,85,0.1)':'rgba(204,0,0,0.1)'};border:1px solid ${isBoarded?'rgba(0,229,160,0.4)':isNoPass||isAbsent?'rgba(255,68,85,0.4)':'rgba(204,0,0,0.4)'};border-radius:10px;padding:10px 14px;margin-bottom:14px;display:flex;align-items:center;justify-content:space-between">
+      <div style="font-size:13px;font-weight:800;color:${todayColor}">${todayStatus}</div>
+      ${isBoarded ? `<div style="font-size:11px;color:var(--text2)">🕐 ${boardTime}</div>` : ''}
+      ${isNoPass  ? `<div style="font-size:11px;color:var(--text2)">🕐 ${noPassTime}</div>` : ''}
+    </div>
+
+    <!-- Student Info Grid -->
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Roll No</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${H.esc(s.rollNo||'—')}</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Bus No</div>
+        <div style="font-size:13px;font-weight:700;color:var(--neon)">${H.esc(s.busNo||'—')}</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Department</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${H.esc(s.dept||'—')}</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Gender</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${H.esc(s.gender||'—')}</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Boarding At</div>
+        <div style="font-size:13px;font-weight:700;color:var(--text)">${H.esc(s.boardingAt||'—')}</div>
+      </div>
+      <div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px">
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Pass Status</div>
+        <div style="font-size:13px;font-weight:700;color:${expired?'var(--red)':s.active?'var(--green)':'var(--red)'}">${!s.active?'Inactive':expired?'Expired':'Active'}</div>
+      </div>
+    </div>
+
+    <!-- Pass Period -->
+    ${(s.periodFrom||s.periodTo) ? `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:14px;display:flex;justify-content:space-between;align-items:center">
+      <div>
+        <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Pass Period</div>
+        <div style="font-size:12px;color:var(--text)">${H.esc(s.periodFrom||'?')} → ${H.esc(s.periodTo||'?')}</div>
+      </div>
+      ${expired ? '<span style="font-size:10px;padding:3px 8px;border-radius:20px;background:rgba(255,68,85,0.15);color:var(--red);border:1px solid rgba(255,68,85,0.4)">Expired</span>' : ''}
+    </div>` : ''}
+
+    <!-- Phone -->
+    ${s.phone ? `<div style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:14px">
+      <div style="font-size:9px;color:var(--text3);text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px">Phone</div>
+      <div style="font-size:13px;font-weight:700;color:var(--text)">${H.esc(s.phone)}</div>
+    </div>` : ''}
+  `;
+
+  // Generate QR on back card after DOM insert
+  setTimeout(function(){
+    var c = document.getElementById('sd2_qrCanvas');
+    if (!c) return;
+    c.innerHTML = '';
+    if (typeof QRCode !== 'undefined') {
+      try { new QRCode(c, { text: sdQrPayload, width:76, height:76, colorDark:'#000000', colorLight:'#ffffff', correctLevel:QRCode.CorrectLevel.L }); }
+      catch(e5) { c.innerHTML = '<div style="font-size:7px;color:#f87171;text-align:center;">QR</div>'; }
+    }
+  }, 200);
+
+  document.getElementById('studentDetailModal').classList.remove('hidden');
+  document.body.style.overflow = 'hidden';
+}
+
+function closeStudentDetail() {
+  document.getElementById('studentDetailModal').classList.add('hidden');
+  document.body.style.overflow = '';
+}
+
+/* ══════════════════════════════════
+   XLSX DOWNLOAD — Per Bus, Boys & Girls separate sheets
+══════════════════════════════════ */
+function downloadTodayCSV() {
+  refreshCache();
+  const td         = H.today();
+  const buses      = H.getBuses();
+  const boardedIds = new Set(_boarding.filter(b=>b.date===td&&!b.noPass).map(b=>b.sid));
+  const absentIds  = new Set((H.getAbsent?H.getAbsent():[]).filter(a=>a.date===td).map(a=>a.sid));
+  const bTimes     = {};
+  _boarding.filter(b=>b.date===td&&!b.noPass).forEach(b=>{ bTimes[b.sid]=b.time; });
+  const noPassRecs = _nopass.filter(n=>n.date===td);
+  const npMap      = {};
+  noPassRecs.forEach(n=>{ npMap[n.sid]=n.time; });
+
+  function getStudentRow(s) {
+    const isBoarded    = boardedIds.has(s.id);
+    const isNoPass     = !!npMap[s.id];
+    const isAbsent     = absentIds.has(s.id);
+    const status       = isBoarded ? 'Present' : isAbsent ? 'Absent' : 'Pending';
+    const passType     = isBoarded ? 'With Pass' : isNoPass ? 'Without Pass' : '—';
+    const bTime        = isBoarded ? (bTimes[s.id]||'—') : isNoPass ? (npMap[s.id]||'—') : '—';
+    const passStatus   = s.active ? 'Active' : 'Inactive';
+    return [s.name||'', s.rollNo||'', s.dept||'', s.boardingAt||'', status, bTime, passType, passStatus];
+  }
+
+  const HEADER = ['Name','Roll No','Department','Boarding At','Status','Time','Pass Type','Pass Status'];
+
+  // Load SheetJS then build workbook
+  if (typeof XLSX === 'undefined') {
+    showToast('⏳ Loading Excel engine...', 'info');
+    const script = document.createElement('script');
+    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    script.onload = () => buildAndDownloadXLSX(buses, td, HEADER, getStudentRow, noPassRecs, npMap, boardedIds, absentIds, bTimes);
+    script.onerror = () => showToast('❌ Could not load Excel engine. Check internet.', 'error');
+    document.head.appendChild(script);
+  } else {
+    buildAndDownloadXLSX(buses, td, HEADER, getStudentRow, noPassRecs, npMap, boardedIds, absentIds, bTimes);
+  }
+}
+
+function buildAndDownloadXLSX(buses, td, HEADER, getStudentRow, noPassRecs, npMap, boardedIds, absentIds, bTimes) {
+  const wb = XLSX.utils.book_new();
+
+  // ── SUMMARY sheet ──────────────────────────────────────────
+  const summaryRows = [['Bus','Boys Total','Boys Present','Boys No Pass','Boys Absent','Boys Pending','Boys Active','Boys Inactive',
+                              'Girls Total','Girls Present','Girls No Pass','Girls Absent','Girls Pending','Girls Active','Girls Inactive',
+                              'Total','Present','No Pass','Absent','Pending','Active Pass','Inactive Pass']];
+  buses.forEach(bus => {
+    const bs     = _students.filter(s=>s.busNo===bus);
+    const bsAll  = _students.filter(s=>s.busNo===bus);
+    const boys   = bs.filter(s=>s.gender==='Male');
+    const girls  = bs.filter(s=>s.gender==='Female');
+    const boysAll  = bsAll.filter(s=>s.gender==='Male');
+    const girlsAll = bsAll.filter(s=>s.gender==='Female');
+    const npBus  = noPassRecs.filter(n=>{ const st=_students.find(x=>x.id===n.sid)||{}; return (st.busNo||n.busNo)===bus; });
+    const npBoys = npBus.filter(n=>{ const st=_students.find(x=>x.id===n.sid)||{}; return st.gender==='Male'; });
+    const npGirls= npBus.filter(n=>{ const st=_students.find(x=>x.id===n.sid)||{}; return st.gender==='Female'; });
+    const r = (arr) => ({
+      pr: arr.filter(s=>boardedIds.has(s.id)).length,
+      ab: arr.filter(s=>absentIds.has(s.id)).length,
+      pe: arr.filter(s=>!boardedIds.has(s.id)&&!absentIds.has(s.id)).length
+    });
+    const bR = r(boys), gR = r(girls);
+    const boysActive   = boysAll.filter(s=>s.feePaid).length;
+    const boysInactive = boysAll.filter(s=>!s.feePaid).length;
+    const girlsActive  = girlsAll.filter(s=>s.feePaid).length;
+    const girlsInactive= girlsAll.filter(s=>!s.feePaid).length;
+    summaryRows.push([
+      bus,
+      boys.length, bR.pr, npBoys.length, bR.ab, bR.pe, boysActive, boysInactive,
+      girls.length, gR.pr, npGirls.length, gR.ab, gR.pe, girlsActive, girlsInactive,
+      bs.length, bR.pr+gR.pr, npBus.length, bR.ab+gR.ab, bR.pe+gR.pe,
+      boysActive+girlsActive, boysInactive+girlsInactive
+    ]);
+  });
+  const wsSummary = XLSX.utils.aoa_to_sheet(summaryRows);
+  wsSummary['!cols'] = [{wch:14},{wch:10},{wch:12},{wch:12},{wch:12},{wch:12},{wch:11},{wch:12},
+                        {wch:10},{wch:12},{wch:12},{wch:12},{wch:12},{wch:11},{wch:12},
+                        {wch:8},{wch:10},{wch:10},{wch:8},{wch:8},{wch:11},{wch:12}];
+  XLSX.utils.book_append_sheet(wb, wsSummary, 'Summary');
+
+  // ── Per-bus: ONE sheet per bus — Boys section first, then Girls ────
+  buses.forEach(bus => {
+    const safeBase   = bus.replace(/[\/\\:\*\?\[\]]/g,'').substring(0,28);
+    const bs         = _students.filter(s=>s.busNo===bus);
+    const sheetName  = safeBase.substring(0, 31);
+
+    const rows = [];
+
+    ['Male','Female'].forEach(gender => {
+      const label    = gender === 'Male' ? '👦 BOYS' : '👧 GIRLS';
+      const students = bs.filter(s=>s.gender===gender);
+
+      // Include no-pass extras
+      const extraNoPass = noPassRecs.filter(n => {
+        const st = _students.find(x=>x.id===n.sid)||{};
+        return (st.busNo||n.busNo)===bus && st.gender===gender && !bs.find(s=>s.id===n.sid);
+      }).map(n => {
+        const st = _students.find(x=>x.id===n.sid)||{};
+        return { id:n.sid, name:st.name||n.name||'Unknown', rollNo:st.rollNo||n.rollNo||'', dept:st.dept||'', boardingAt:st.boardingAt||'', gender };
+      });
+
+      const allStudents = [...students, ...extraNoPass];
+
+      // Section heading row (bold via === marker, actual bold set via cell style below)
+      rows.push([`=== ${label} — ${bus} === (${allStudents.length} students)`, '', '', '', '', '', '', '']);
+      // Column header row
+      rows.push([...HEADER]);
+      // Data rows
+      allStudents.forEach(s => rows.push(getStudentRow(s)));
+      // Blank separator row between Boys and Girls
+      rows.push(['', '', '', '', '', '', '', '']);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(rows);
+    ws['!cols'] = [{wch:24},{wch:13},{wch:16},{wch:16},{wch:10},{wch:8},{wch:14},{wch:12}];
+
+    // Bold the heading rows (row 0 = Boys heading, row after boys data = Girls heading)
+    // Find heading row indices
+    const boldRows = [];
+    rows.forEach((r, idx) => {
+      const cell = r[0] || '';
+      if (typeof cell === 'string' && cell.startsWith('===')) boldRows.push(idx);
+      // Also bold column header rows (rows right after === rows)
+      if (idx > 0 && typeof (rows[idx-1]||[])[0] === 'string' && (rows[idx-1][0]||'').startsWith('===')) boldRows.push(idx);
+    });
+
+    boldRows.forEach(ri => {
+      HEADER.forEach((_, ci) => {
+        const cellRef = XLSX.utils.encode_cell({r: ri, c: ci});
+        if (!ws[cellRef]) ws[cellRef] = { t:'s', v:'' };
+        if (!ws[cellRef].s) ws[cellRef].s = {};
+        ws[cellRef].s.font = { bold: true };
+      });
+      // Also bold col A for section headings
+      const cellA = XLSX.utils.encode_cell({r: ri, c: 0});
+      if (ws[cellA]) { if(!ws[cellA].s) ws[cellA].s={}; ws[cellA].s.font = { bold:true }; }
+    });
+
+    XLSX.utils.book_append_sheet(wb, ws, sheetName);
+  });
+
+  // Download
+  XLSX.writeFile(wb, 'BusReport_' + td + '.xlsx');
+  showToast('📊 Excel downloaded! ' + buses.length + ' buses — Boys & Girls in one sheet each', 'success');
+}
+
+// ── SYNC LISTENER — react to config/tempBus changes from other tabs ──
+if (window.BUS_SYNC) {
+  window.BUS_SYNC.onchange(function(key) {
+    renderStats();
+    updateSyncUI();
+  });
+}
+
+// Init
+updateSyncUI();
+renderStats();
+setInterval(renderStats, 10000);
+</script>
+<script>
+(function(){
+  // (footer indicators moved to app.html)
+  var _fUrl = (window.BUS_HELPERS && window.BUS_HELPERS.getSheetUrl) ? window.BUS_HELPERS.getSheetUrl() : (localStorage.getItem('bus_sheet_url')||'');
+  try { window.parent.postMessage({ type: 'footerUpdate', connected: !!(_fUrl && _fUrl.trim()) }, '*'); } catch(e) {}
+  var labels={'driveIndicatorLabel':'📋 Sheet','dashDriveLabel':'📁 Drive'};
+  Object.keys(labels).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.textContent=labels[id];}
+  });
+})();
+</script>
+
+<script>
+function toggleHam(){
+  var btn=document.getElementById('hamBtn');
+  var menu=document.getElementById('hamMenu');
+  var overlay=document.getElementById('hamOverlay');
+  var open=btn.classList.toggle('open');
+  menu.style.display=open?'block':'none';
+  overlay.style.display=open?'block':'none';
+}
+function closeHam(){
+  var btn=document.getElementById('hamBtn');
+  var menu=document.getElementById('hamMenu');
+  var overlay=document.getElementById('hamOverlay');
+  btn.classList.remove('open');
+  menu.style.display='none';
+  overlay.style.display='none';
+}
+</script>
+
+<!-- ══ SETTINGS LOADER — applies global theme, branding, nav ══ -->
+<script src="settings-loader.js"></script>
+
+<!-- ══ DASHBOARD SETTINGS SYNC — Options + Header + Colors + Info ══ -->
+<script>
+(function(){
+  'use strict';
+
+  function hexToRgb(hex) {
+    var r = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex);
+    return r ? parseInt(r[1],16)+','+parseInt(r[2],16)+','+parseInt(r[3],16) : null;
+  }
+  function shadeColor(hex, pct) {
+    try {
+      hex = hex.replace('#','');
+      var num = parseInt(hex,16);
+      var r = Math.min(255,Math.max(0,((num>>16)&0xff)+pct));
+      var g = Math.min(255,Math.max(0,((num>>8)&0xff)+pct));
+      var b = Math.min(255,Math.max(0,(num&0xff)+pct));
+      return '#'+((1<<24)|(r<<16)|(g<<8)|b).toString(16).slice(1);
+    } catch(e) { return '#'+hex; }
+  }
+
+  function applyDashboardSettings() {
+    try {
+      var raw = localStorage.getItem('mbp_v6');
+      if (!raw) return;
+      var S = JSON.parse(raw);
+      var ds = S['dashboard'] || {};
+      var root = document.documentElement;
+
+      /* ══ OPTIONS ══ */
+
+      /* Show/Hide All Stat Cards (Total/Boys/Girls) */
+      if (ds.showStats === false) {
+        var sg = document.getElementById('statGrid');
+        if (sg) {
+          Array.prototype.forEach.call(sg.children, function(child) {
+            var cid = child.id;
+            if (cid !== 'dashBoardingCard' && cid !== 'dashPassFeeCard') child.style.display = 'none';
+          });
+        }
+      }
+      /* Boys / Girls individual cards */
+      if (ds.showBoys  === false) { var bCard = document.getElementById('statBoys');  if (bCard) bCard.style.display = 'none'; }
+      if (ds.showGirls === false) { var gCard = document.getElementById('statGirls'); if (gCard) gCard.style.display = 'none'; }
+      /* Today's Boarding card */
+      if (ds.showBoarding === false) { var bc = document.getElementById('dashBoardingCard'); if (bc) bc.style.display = 'none'; }
+      /* Pass & Fee Details card */
+      if (ds.showPassFee === false) { var pfc = document.getElementById('dashPassFeeCard'); if (pfc) pfc.style.display = 'none'; }
+      /* Stat card columns */
+      if (typeof ds.statCols !== 'undefined' && ds.statCols !== 4) {
+        var sgc = document.getElementById('statGrid');
+        if (sgc) sgc.style.gridTemplateColumns = 'repeat(' + ds.statCols + ',1fr)';
+      }
+      /* Show/Hide Pass Checker Button */
+      if (ds.showPCBtn === false) {
+        var pcb = document.querySelector('.pass-checker-btn');
+        if (pcb) pcb.style.display = 'none';
+      }
+      /* Show/Hide Date Label */
+      if (ds.showDateLabel === false) { var dl = document.getElementById('dateLabel'); if (dl) dl.style.display = 'none'; }
+      /* Show/Hide Last Refresh indicator + drive dot */
+      if (ds.showLastRefresh === false) {
+        var lr = document.getElementById('lastRefresh'); if (lr) lr.style.display = 'none';
+        var dd = document.getElementById('dbDriveDot');  if (dd) dd.style.display = 'none';
+      }
+      /* Show/Hide Download Excel Button */
+      if (ds.showDownload === false) {
+        var db = document.getElementById('dashDownloadWrap');
+        if (db) db.style.display = 'none';
+      }
+      /* Show/Hide Bus Grid card */
+      if (ds.showBusGrid === false) {
+        var bgEl = document.getElementById('dashBusGridWrap');
+        if (bgEl) bgEl.style.display = 'none';
+      }
+      /* Show/Hide Bus Search bar */
+      if (ds.showBusSearch === false) { var bs = document.getElementById('busSearch'); if (bs) bs.style.display = 'none'; }
+      /* Bus Tile Min Width */
+      if (ds.busMinW && ds.busMinW !== 120) {
+        var bgGrid = document.getElementById('busGrid');
+        if (bgGrid) bgGrid.style.gridTemplateColumns = 'repeat(auto-fill,minmax('+ds.busMinW+'px,1fr))';
+      }
+      /* Auto Refresh Interval */
+      if (typeof ds.refresh !== 'undefined') {
+        if (window._mbpRefreshInterval) clearInterval(window._mbpRefreshInterval);
+        if (ds.refresh > 0) {
+          window._mbpRefreshInterval = setInterval(function(){
+            if (typeof renderStats === 'function') renderStats();
+          }, ds.refresh * 1000);
+        }
+      }
+
+      /* ══ COLORS ══ */
+      if (ds.useCustom) {
+        /* Accent color → --neon override for dashboard */
+        if (ds.accentColor) {
+          root.style.setProperty('--neon', ds.accentColor);
+          var rgb = hexToRgb(ds.accentColor);
+          if (rgb) {
+            root.style.setProperty('--neon-rgb',    rgb);
+            root.style.setProperty('--neon-dim',    'rgba('+rgb+',0.07)');
+            root.style.setProperty('--neon-glow',   '0 0 24px rgba('+rgb+',0.6), 0 0 60px rgba('+rgb+',0.2)');
+            root.style.setProperty('--shadow-neon', '0 0 30px rgba('+rgb+',0.4), 0 0 80px rgba('+rgb+',0.1)');
+          }
+        }
+        /* Background tint */
+        if (ds.bgTint) {
+          root.style.setProperty('--bg',  ds.bgTint);
+          root.style.setProperty('--bg2', shadeColor(ds.bgTint,  5));
+          root.style.setProperty('--bg3', shadeColor(ds.bgTint, 10));
+        }
+        /* Card border */
+        if (ds.cardBorder) {
+          root.style.setProperty('--border',  ds.cardBorder);
+          root.style.setProperty('--border2', shadeColor(ds.cardBorder, 10));
+          root.style.setProperty('--border3', shadeColor(ds.cardBorder, 20));
+        }
+        /* Header accent line */
+        if (ds.headerAccent) {
+          var st = document.createElement('style');
+          st.textContent = '.site-header::after{background:linear-gradient(90deg,transparent,'+ds.headerAccent+',transparent) !important;}';
+          document.head.appendChild(st);
+        }
+      }
+
+      /* ══ HEADER ══ */
+      /* Title text */
+      if (ds.headerShowTitle === false) {
+        document.querySelectorAll('.page-title').forEach(function(el){ el.style.display='none'; });
+      } else {
+        document.querySelectorAll('.page-title').forEach(function(el){
+          el.style.removeProperty('display');
+          if (ds.headerTitle) el.textContent = ds.headerTitle;
+          if (ds.headerTitleColor) el.style.setProperty('color', ds.headerTitleColor, 'important');
+          if (ds.headerTitleSize)  el.style.setProperty('font-size', ds.headerTitleSize+'px', 'important');
+          /* Icon inject */
+          if (ds.headerShowIcon !== false && ds.headerIcon) {
+            var existing = el.querySelector('.ph-icon-inject');
+            if (!existing) {
+              var sp = document.createElement('span');
+              sp.className = 'ph-icon-inject';
+              sp.style.cssText = 'font-size:'+(ds.headerIconSize||24)+'px;margin-right:6px;';
+              sp.textContent = ds.headerIcon;
+              el.insertBefore(sp, el.firstChild);
+            }
+          }
+        });
+      }
+      /* Sub-header — only update text if page sub doesn't have live date content */
+      if (ds.headerShowSub === false) {
+        /* Hide sub but keep dateLabel visible separately */
+        document.querySelectorAll('.page-sub:not(#dateLabel)').forEach(function(el){ el.style.display='none'; });
+      } else {
+        document.querySelectorAll('.page-sub:not(#dateLabel)').forEach(function(el){
+          el.style.removeProperty('display');
+          if (ds.headerSub) el.textContent = ds.headerSub;
+          if (ds.headerSubColor) el.style.setProperty('color', ds.headerSubColor, 'important');
+          if (ds.headerSubSize)  el.style.setProperty('font-size', ds.headerSubSize+'px', 'important');
+        });
+      }
+      /* Alignment */
+      if (ds.headerAlign && ds.headerAlign !== 'left') {
+        document.querySelectorAll('.page-title, .page-sub').forEach(function(el){
+          el.style.setProperty('text-align', ds.headerAlign, 'important');
+        });
+        var hr = document.querySelector('.dash-header-row');
+        if (hr) hr.style.justifyContent = ds.headerAlign === 'center' ? 'center' : 'flex-end';
+      }
+
+    } catch(e) { /* fail silently */ }
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', applyDashboardSettings);
+  } else {
+    applyDashboardSettings();
+  }
+})();
+</script>
+<script>
+(function(){
+  var dot = document.getElementById("footerDot");
+  var lbl = document.getElementById("footerLbl");
+  var clk = document.getElementById("footerClock");
+  function tick(){
+    var now = new Date();
+    var h = now.getHours(), m = now.getMinutes(), s = now.getSeconds();
+    var ampm = h >= 12 ? "PM" : "AM";
+    h = h % 12 || 12;
+    if(clk) clk.textContent = h + ":" + (m<10?"0"+m:m) + ":" + (s<10?"0"+s:s) + " " + ampm;
+  }
+  tick(); setInterval(tick, 1000);
+  function updateDot(){
+    var url = "";
+    try { url = (window.BUS_HELPERS && window.BUS_HELPERS.getSheetUrl) ? window.BUS_HELPERS.getSheetUrl() : (localStorage.getItem("bus_sheet_url")||""); } catch(e){}
+    if(dot && lbl){
+      if(url && url.trim()){
+        dot.className = "footer-dot on";
+        lbl.textContent = "ONLINE";
+        lbl.style.color = "#00ffaa";
+      } else {
+        dot.className = "footer-dot err";
+        lbl.textContent = "OFFLINE";
+        lbl.style.color = "";
+      }
+    }
+  }
+  updateDot(); setInterval(updateDot, 5000);
+})();
+</script>
+
+<nav class="mob-nav" id="mobNav">
+  <div class="mob-nav-inner">
+    <a href="dashboard.html" class="mob-nav-link active"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="mob-label">HOME</span></a>
+    <a href="students.html" class="mob-nav-link"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="mob-label">STUDENTS</span></a>
+    <a href="buses.html" class="mob-nav-link"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span><span class="mob-label">BUSES</span></a>
+    <a href="fee-bill.html" class="mob-nav-link"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="mob-label">FEES</span></a>
+    <a href="admin.html" class="mob-nav-link" data-admin-hold="1"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="mob-label">ADMIN</span></a>
+  </div>
+</nav>
+<!-- ══ FIXED FOOTER ══ -->
+<footer id="siteFooter" class="is546">
+  <!-- Left: Sheet indicator -->
+  <div class="is547">
+    <div id="driveIndicatorDot" class="is570"></div>
+    <span id="driveIndicatorLabel" class="is571">📋 Sheet</span>
+    <span id="driveIndicatorSymbol" class="is572">✗</span>
+  </div>
+  <!-- Center: brand text -->
+  <span class="is548">MAHENDRA BUS PASS</span>
+  <!-- Right: Drive indicator -->
+  <div class="is549">
+    <div id="dashDriveDot" class="is570"></div>
+    <span id="dashDriveLabel" class="is571">📁 Drive</span>
+    <span id="dashDriveSymbol" class="is572">✗</span>
+  </div>
+</footer>
+<div style="position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--rainbow);background-size:400% 100%;opacity:0.9;animation:rainbowShift 3.5s linear infinite;box-shadow:0 0 20px rgba(0,240,255,0.5),0 0 60px rgba(0,240,255,0.15)"></div>
+<div style="position:absolute;bottom:0;left:0;right:0;height:2px;background:var(--rainbow);background-size:400% 100%;opacity:0.9;animation:rainbowShift 3.5s linear infinite;box-shadow:0 0 20px rgba(0,240,255,0.5),0 0 60px rgba(0,240,255,0.15)"></div>
+<!-- ── Immediate indicator script — reads localStorage, sets dot + symbol colors ── -->
+<script>
+(function(){
+  var url = localStorage.getItem('bus_sheet_url') || '';
+  var ok  = !!(url && url.trim());
+  var col = ok ? '#34d399' : '#f87171';
+  var shd = ok ? '0 0 8px #34d399, 0 0 16px rgba(52,211,153,0.35)' : '0 0 8px rgba(248,113,113,0.9)';
+  var sym = ok ? '\u2713' : '\u2717';
+  ['driveIndicatorDot','dashDriveDot'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.style.background=col;el.style.boxShadow=shd;}
+  });
+  ['driveIndicatorSymbol','dashDriveSymbol'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.textContent=sym;el.style.color=col;}
+  });
+  var labels={'driveIndicatorLabel':'\uD83D\uDCCB Sheet','dashDriveLabel':'\uD83D\uDCC1 Drive'};
+  Object.keys(labels).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.textContent=labels[id];el.style.color=col;}
+  });
+})();
+</script>
+
+<!-- Hidden elements for backward compat with updateSyncUI -->
+<span id="syncDot" style="display:none"></span>
+<span id="syncLabel" style="display:none"></span>
+<div id="driveIndicatorSub" style="display:none"></div>
+</body>
+</html>

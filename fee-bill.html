@@ -1,0 +1,3416 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Mahendra Bus Pass — Fees</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap" onload="this.onload=null;this.rel='stylesheet'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap"></noscript>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+
+
+<!-- REDESIGN OVERRIDE START -->
+
+<!-- REDESIGN OVERRIDE END -->
+
+
+
+
+<!-- ██ FINAL KILL — removes ALL remaining rainbow/gradient ██ -->
+
+
+<!-- ██ LOADER ANIMATION RESTORE — must come AFTER final-kill to win specificity ██ -->
+
+<link rel="stylesheet" href="shared.css">
+<style>
+/* ── Modal display fix: .hidden controls visibility for all modal-overlays ── */
+.modal-overlay.hidden { display: none !important; }
+.modal-overlay:not(.hidden) { display: flex !important; }
+</style>
+</head>
+<body>
+<div id="pageLoader">
+  <div class="ld-scanline"></div>
+  <div class="ld-inner">
+    <div class="ld-ring-wrap">
+      <div class="ld-ring"></div><div class="ld-ring-mid"></div><div class="ld-ring-inner"></div>
+      <div class="ld-icon">💰</div>
+    </div>
+    <div class="ld-title">FEES</div>
+    <div class="ld-sub">BUS PASS SYSTEM</div>
+    <div class="ld-bar-wrap"><div class="ld-bar" id="ldBar"></div></div>
+    <div class="ld-pct" id="ldPct">0%</div>
+  </div>
+</div>
+<script>
+(function(){
+  var ld=document.getElementById("pageLoader");
+  var cls=["#00f0ff","#cc00ff","#00ff77","#ff0088","#ffee00"];
+  for(var i=0;i<18;i++){
+    var p=document.createElement("div");p.className="ld-particle";
+    var sz=Math.random()*5+2,lf=Math.random()*100,du=Math.random()*6+4,dl=Math.random()*-8;
+    var c=cls[Math.floor(Math.random()*cls.length)];
+    // All particle styling lives in shared.css (.ld-particle) via CSS custom properties
+    p.style.setProperty("--p-sz",    sz+"px");
+    p.style.setProperty("--p-left",  lf+"%");
+    p.style.setProperty("--p-color", c);
+    p.style.setProperty("--p-dur",   du+"s");
+    p.style.setProperty("--p-delay", dl+"s");
+    ld.insertBefore(p,ld.firstChild);
+  }
+  var pct=0,li=setInterval(function(){
+    pct=Math.min(100,pct+Math.random()*18+3);
+    var e=document.getElementById("ldPct"),b=document.getElementById("ldBar");
+    if(e)e.textContent=Math.floor(pct)+"%";
+    if(b)b.style.width=Math.floor(pct)+"%";
+    if(pct>=100){clearInterval(li);setTimeout(function(){
+      var l=document.getElementById("pageLoader");if(l)l.classList.add("hide");
+    },200);}
+  },55);
+})();
+</script>
+
+<header class="site-header" id="siteHeader">
+  <div class="header-inner">
+    <a href="dashboard.html" class="brand">
+      <div class="brand-icon">🚌</div><div class="brand-text-wrap"><div class="brand-name">MAHENDRA BUS</div><div class="brand-sub">Transport Management</div></div>
+    </a>
+    <nav id="desktopNav">
+      <a href="dashboard.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span>HOME</span></a>
+      <a href="students.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>STUDENTS</span></a>
+      <a href="buses.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span><span>BUSES</span></a>
+      <a href="fee-bill.html" class="nav-link active"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span>FEES</span></a>
+      <a href="admin.html" class="nav-link"><span style="display:inline-flex;align-items:center;width:15px;height:15px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>ADMIN</span></a>
+    </nav>
+    <button class="ham-btn" id="hamBtn" onclick="toggleHam()" aria-label="Menu"><span></span><span></span><span></span></button>
+  </div>
+</header>
+<div class="ham-menu-overlay" id="hamOverlay" onclick="closeHam()"></div>
+<div class="ham-menu" id="hamMenu">
+  <a href="dashboard.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span>HOME</span></a>
+  <a href="students.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span>STUDENTS</span></a>
+  <a href="buses.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span><span>BUSES</span></a>
+  <a href="pass-checker.html" class="ham-item" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span><span>PASS CHECKER</span></a>
+  <a href="fee-bill.html" class="ham-item active" onclick="closeHam()"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span>FEES</span></a>
+  <a href="admin.html" class="ham-item" onclick="closeHam()" data-admin-hold="1"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span>ADMIN</span></a>
+</div>
+
+<!-- ── MAIN ── -->
+<main style="padding-bottom:16px">
+
+  <!-- Page Header -->
+  <div class="page-header-row" style="margin-bottom:16px">
+    <div class="page-title">FEE BILL <span>PANEL</span></div>
+    <div class="page-sub" id="feesDateLabel">Fee collection · Bill generation · Payment records</div>
+    
+  </div>
+
+  <!-- Page Tabs (Main: 2 tabs only) -->
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--border);padding-bottom:10px">
+    <button class="fees-page-tab active" id="tabBtnFees" onclick="switchTab('fees')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+      Boarding Point Fees
+    </button>
+    <button class="fees-page-tab" id="tabBtnStatus" onclick="switchTab('status')">
+      <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+      Fee Status
+      <span id="unpaidBadge" style="background:var(--red);color:#fff;font-size:9px;font-weight:800;padding:1px 6px;border-radius:10px;margin-left:4px;display:none">0</span>
+    </button>
+  </div>
+
+  <!-- ══ TAB: BOARDING POINT FEES ══ -->
+  <div id="tabFees">
+
+  <!-- Summary Cards -->
+  <div class="fee-summary-grid" id="summaryGrid">
+    <div class="fee-stat-card">
+      <div class="fee-stat-label">Total Buses</div>
+      <div class="fee-stat-val" id="statTotal">0</div>
+      <div class="fee-stat-sub">Configured buses</div>
+    </div>
+    <div class="fee-stat-card">
+      <div class="fee-stat-label">Total Stops</div>
+      <div class="fee-stat-val" id="statActive" style="color:var(--green2)">0</div>
+      <div class="fee-stat-sub">All stopping points</div>
+    </div>
+    <div class="fee-stat-card">
+      <div class="fee-stat-label">Fees Set</div>
+      <div class="fee-stat-val" id="statInactive" style="color:var(--neon)">0</div>
+      <div class="fee-stat-sub">Stops with fee</div>
+    </div>
+    <div class="fee-stat-card">
+      <div class="fee-stat-label">Avg Fee</div>
+      <div class="fee-stat-val" id="statAvg" style="color:var(--amber2)">₹0</div>
+      <div class="fee-stat-sub">Per semester</div>
+    </div>
+  </div>
+
+  <!-- Bus Search + Always-visible List -->
+  <div id="busCardsSection">
+  <div style="margin-bottom:12px">
+    <label style="font-size:11px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;font-weight:700;display:block;margin-bottom:6px">Select Bus</label>
+    <div style="position:relative">
+      <span style="position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--text3);display:flex;align-items:center">
+        <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </span>
+      <input type="text" id="busSearchInput" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+        placeholder="Search bus number…"
+        readonly onfocus="this.removeAttribute('readonly')"
+        oninput="renderBusList()"
+        style="width:100%;background:var(--surface);border:1.5px solid var(--border2);color:#fff;font-family:var(--font-head);font-size:15px;font-weight:700;padding:11px 40px 11px 38px;border-radius:10px;outline:none;transition:border-color .15s;box-sizing:border-box">
+      <span id="busClearBtn" onclick="clearBusSearch()" style="display:none;position:absolute;right:12px;top:50%;transform:translateY(-50%);cursor:pointer;color:var(--text3);font-size:18px;line-height:1">✕</span>
+    </div>
+    <input type="hidden" id="busSelector" value="">
+    <div id="busDropdownList" style="display:none"></div>
+  </div>
+  <!-- Bus list tiles — always visible, filtered by search -->
+  <div id="busListGrid" style="margin-bottom:14px"></div>
+  </div><!-- end busCardsSection -->
+
+  <!-- Route visual + Fee Table -->
+  <div id="busRouteArea" style="display:none!important;visibility:hidden!important;height:0!important;overflow:hidden!important;pointer-events:none!important">
+
+    <!-- Route Header -->
+    <div style="background:var(--surface);border:1px solid var(--border2);border-radius:12px;padding:12px 16px;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px">
+      <div>
+        <div style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--neon)" id="routeTitle">—</div>
+        <div style="font-size:11px;color:var(--text3);margin-top:2px" id="routeSub">Select a bus to view stops</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px">
+        <span style="font-size:11px;color:var(--text3)">Stops:</span>
+        <span style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--amber2)" id="routeStopCount">0</span>
+      </div>
+    </div>
+
+    <!-- Stops Fee Table -->
+    <div class="fees-table-wrap">
+      <table class="fees-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Stopping Point</th>
+            <th>Semester Fee (₹)</th>
+            <th>Annual Fee (₹)</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="feesTableBody"></tbody>
+      </table>
+      <div id="feesEmptyState" class="empty-state" style="display:none">
+        <div class="empty-icon">🚌</div>
+        <div class="empty-msg">No stops found for this bus..</div>
+        <button class="btn-add-fee" onclick="openBfp(document.getElementById('busSelector').value)" style="margin-top:12px;padding:10px 22px;font-size:13px">
+          ＋ Add Stop Fee
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  </div><!-- /tabFees -->
+
+  <!-- ══ TAB: STUDENT FEE STATUS + TM BILLS (combined, no sub-tabs) ══ -->
+  <div id="tabStatus" style="display:none">
+
+    <!-- Header Row: Title + TM Setup -->
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:14px;border-bottom:1px solid var(--border);padding-bottom:10px;flex-wrap:wrap">
+      <div style="display:flex;align-items:center;gap:8px">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        <span style="font-family:var(--font-body);font-size:13px;font-weight:700;color:var(--text)">Fee Status &amp; TM Bills</span>
+      </div>
+      <button onclick="openTmSetup()" style="display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 12px;border-radius:9px;font-size:11px;font-weight:700;background:var(--surface2);border:1px solid var(--border2);color:var(--text);cursor:pointer;font-family:var(--font-body);white-space:nowrap;flex-shrink:0;animation:none">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        TM Setup
+      </button>
+    </div>
+
+    <!-- ── SECTION 1: Fee Status ── -->
+    <div id="subStatus">
+
+    <!-- Status Summary -->
+    <!-- Combined Stats: Fee Status + TM Bills in one grid -->
+    <div class="fee-summary-grid" style="margin-bottom:16px;grid-template-columns:repeat(2,1fr)">
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Total Students</div>
+        <div class="fee-stat-val" id="ss_total">0</div>
+        <div class="fee-stat-sub">All students</div>
+      </div>
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Fee Paid</div>
+        <div class="fee-stat-val" id="ss_paid" style="color:var(--green2)">0</div>
+        <div class="fee-stat-sub">Cleared</div>
+      </div>
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Fee Unpaid</div>
+        <div class="fee-stat-val" id="ss_unpaid" style="color:var(--red2)">0</div>
+        <div class="fee-stat-sub">Pending</div>
+      </div>
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Collection</div>
+        <div class="fee-stat-val" id="ss_collected" style="color:var(--amber2);font-size:18px">₹0</div>
+        <div class="fee-stat-sub">Total received</div>
+      </div>
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Active Pass</div>
+        <div class="fee-stat-val" id="st_active" style="color:#34d399">0</div>
+        <div class="fee-stat-sub">Valid pass</div>
+      </div>
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Inactive</div>
+        <div class="fee-stat-val" id="st_inactive" style="color:#f87171">0</div>
+        <div class="fee-stat-sub">No pass</div>
+      </div>
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Fee Pending</div>
+        <div class="fee-stat-val" id="st_unpaid" style="color:#fbbf24">0</div>
+        <div class="fee-stat-sub">Not paid</div>
+      </div>
+      <div class="fee-stat-card">
+        <div class="fee-stat-label">Signed Bills</div>
+        <div class="fee-stat-val" id="st_signed" style="color:var(--neon)">0</div>
+        <div class="fee-stat-sub">TM approved</div>
+      </div>
+    </div>
+
+    <!-- ── COMBINED TOOLBAR ── -->
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:14px">
+
+      <!-- Single Search (syncs both tables) -->
+      <input type="text" class="fees-search" id="statusSearch"
+        placeholder="🔍 Search student name / roll no…"
+        oninput="renderStatusTable();renderBillCards();"
+        style="width:100%;box-sizing:border-box">
+      <!-- hidden mirror for bill search -->
+      <input type="hidden" id="billSearch">
+
+      <!-- All filters in one row -->
+      <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center">
+        <!-- Fee Status filters -->
+        <button class="filter-btn active" data-sf="all"     onclick="setSFilter(this,'all')">All</button>
+        <button class="filter-btn"        data-sf="paid"    onclick="setSFilter(this,'paid')">✓ Paid</button>
+        <button class="filter-btn"        data-sf="partial" onclick="setSFilter(this,'partial')" style="color:var(--amber2)">◑ Partial</button>
+        <button class="filter-btn"        data-sf="unpaid"  onclick="setSFilter(this,'unpaid')">✗ Unpaid</button>
+
+        <!-- Divider dot -->
+        <span style="color:var(--border2);font-size:16px;line-height:1;padding:0 2px">·</span>
+
+        <!-- Bill filters -->
+        <button class="chip active" data-bfilter="all"      onclick="setBillFilter(this,'all')">All Bills</button>
+        <button class="chip"        data-bfilter="active"   onclick="setBillFilter(this,'active')">Active Pass</button>
+        <button class="chip"        data-bfilter="inactive" onclick="setBillFilter(this,'inactive')">Inactive</button>
+        <button class="chip"        data-bfilter="signed"   onclick="setBillFilter(this,'signed')">TM Signed</button>
+        <button class="chip"        data-bfilter="unsigned" onclick="setBillFilter(this,'unsigned')">Unsigned</button>
+      </div>
+
+      <!-- Export buttons side by side -->
+      <div style="display:flex;gap:8px">
+        <button class="btn-add-fee btn-export-csv" onclick="exportFeeCsv()" style="flex:1;justify-content:center;background:rgba(249,115,22,0.15)!important;border:1px solid rgba(249,115,22,0.5)!important;color:#fb923c!important;animation:none!important;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Fee CSV
+        </button>
+        <button class="btn-add-fee btn-export-csv" onclick="exportBillCsv()" style="flex:1;justify-content:center;background:rgba(249,115,22,0.15)!important;border:1px solid rgba(249,115,22,0.5)!important;color:#fb923c!important;animation:none!important;">
+          <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Bill CSV
+        </button>
+      </div>
+    </div>
+
+    <!-- Empty state -->
+    <div id="combinedEmptyState" class="empty-state" style="display:none">
+      <div class="empty-icon">👥</div>
+      <div class="empty-msg">No students found.<br>Add students in the <a href="students.html" style="color:var(--neon2)">Students</a> page.</div>
+    </div>
+
+    <!-- Quick-pay banner -->
+    <div id="quickPayBanner" style="display:none;margin-top:12px;padding:10px 14px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);border-radius:10px;font-size:12px;color:var(--text2)">
+      <span style="color:var(--red2);font-weight:700" id="quickPayMsg"></span>
+    </div>
+
+    <!-- hidden tbody kept for compat (renderStatusTable writes here but we don't show table) -->
+    <div style="display:none"><table><tbody id="statusTableBody"></tbody></table></div>
+
+  </div><!-- /subStatus -->
+
+  <!-- Single Cards Grid -->
+  <div id="subBills" style="margin-top:12px">
+    <div class="cards-grid" id="billCardsGrid"></div>
+  </div><!-- /subBills -->
+
+  </div><!-- /tabStatus -->
+
+</main>
+
+<!-- ── FOOTER ── -->
+
+
+<!-- ── TOAST ── -->
+<div id="feesToast"></div>
+
+<!-- ══ BUS FEES POPUP MODAL ══ -->
+<div class="modal-overlay hidden" id="bfpModal">
+  <div class="bfp-modal">
+
+    <!-- Header -->
+    <div class="bfp-header">
+      <div>
+        <div class="bfp-title">🚍<span id="bfpBusName">Bus</span></div>
+        <div class="bfp-sub" id="bfpSubText">Set semester fee for each stop</div>
+      </div>
+      <button class="modal-close" onclick="closeBfp()">✕</button>
+    </div>
+
+    <!-- Mini stats bar -->
+    <div class="bfp-stats">
+      <div class="bfp-stat">
+        <div class="bfp-stat-val" id="bfpTotalStops">0</div>
+        <div class="bfp-stat-lbl">Total Stops</div>
+      </div>
+      <div class="bfp-stat">
+        <div class="bfp-stat-val" id="bfpSetCount" style="color:var(--green2)">0</div>
+        <div class="bfp-stat-lbl">Fees Set</div>
+      </div>
+      <div class="bfp-stat">
+        <div class="bfp-stat-val" id="bfpPendingCount" style="color:var(--amber2)">0</div>
+        <div class="bfp-stat-lbl">Pending</div>
+      </div>
+    </div>
+
+    <!-- Remove All -->
+    <div style="padding:8px 14px;background:var(--bg2);border-bottom:1px solid var(--border)">
+      <button class="bfp-remove-all-btn" onclick="bfpRemoveAll()">🗑️ Remove All Fees</button>
+    </div>
+
+    <!-- Remove All + Stop rows -->
+    <div id="bfpRemoveAllBar" style="display:none;padding:8px 14px;border-bottom:1px solid var(--border);background:var(--bg2)">
+      <button class="btn-remove-all" onclick="bfpRemoveAll()">🗑️ Remove All Fees</button>
+    </div>
+    <div class="bfp-body" id="bfpBody"></div>
+
+    <!-- Footer buttons -->
+    <div class="bfp-footer">
+      <button class="bfp-cancel-btn" onclick="closeBfp()">Cancel</button>
+      <button class="bfp-save-btn" onclick="saveBfp()">💾 Save All Fees</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── ADD / EDIT STOP FEE MODAL ── -->
+<div class="modal-overlay hidden" id="feeModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        <span id="modalTitleText">Stop Fee Add</span>
+      </div>
+      <button class="modal-close" onclick="closeFeeModal()">✕</button>
+    </div>
+
+    <!-- Bus selector in modal -->
+    <div class="form-group">
+      <label class="form-label">Bus *</label>
+      <select class="form-input" id="fModalBus" onchange="onModalBusChange()">
+        <option value="">-- Select Bus --</option>
+      </select>
+    </div>
+
+    <!-- Stop / Boarding Point -->
+    <div class="form-group">
+      <label class="form-label">Stopping Point *</label>
+      <select class="form-input" id="fModalPoint">
+        <option value="">-- Select Stop (choose bus first) --</option>
+      </select>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">Select a bus above to see its stops</div>
+    </div>
+
+    <!-- Semester Fee — MANUAL input -->
+    <div class="form-group">
+      <label class="form-label">Semester Fee (₹) *</label>
+      <input type="number" class="form-input" id="fModalFee"
+        placeholder="e.g. 2500" min="0" step="50"
+        oninput="onSemFeeInput()"
+        style="border-color:var(--neon2);font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--green2)">
+      <div style="font-size:10px;color:var(--neon2);margin-top:4px" id="feeAutoAnnualHint">Enter the semester fee manually</div>
+    </div>
+
+    <!-- Annual Fee — auto or manual -->
+    <div class="form-group">
+      <label class="form-label">Annual Fee (₹)
+        <span style="font-size:10px;color:var(--text3);font-weight:400;margin-left:6px">(blank = semester × 2 auto)</span>
+      </label>
+      <input type="number" class="form-input" id="fModalAnnual"
+        placeholder="Auto: semester × 2" min="0" step="50">
+    </div>
+
+    <!-- Active toggle -->
+    <div class="form-group">
+      <div class="modal-toggle-row">
+        <div>
+          <div class="modal-toggle-lbl">Active Status</div>
+          <div class="modal-toggle-sub">Inactive stops won't appear in pass forms</div>
+        </div>
+        <label class="toggle-switch">
+          <input type="checkbox" id="fModalActive" checked>
+          <span class="toggle-slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="saveFee()" id="fModalSaveBtn">Save Fee</button>
+    <button class="btn-cancel" onclick="closeFeeModal()">Cancel</button>
+    <input type="hidden" id="fModalEditId">
+  </div>
+</div>
+
+<!-- ── CONFIRM DELETE MODAL ── -->
+<div class="modal-overlay hidden" id="confirmModal">
+  <div class="modal confirm-modal">
+    <div class="confirm-icon">🗑️</div>
+    <div class="modal-title" style="justify-content:center;margin-bottom:6px">Delete Fee Entry</div>
+    <div class="confirm-msg" id="confirmMsg">Are you sure you want to delete this boarding point fee?</div>
+    <div class="confirm-btns">
+      <button class="btn-confirm-cancel" onclick="closeConfirm()">Cancel</button>
+      <button class="btn-confirm-del"    onclick="doDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// config.js — inlined (no external file needed)
+if (!window.BUS_CONFIG) {
+  window.BUS_CONFIG = {
+    version: '3.0.0',
+    ADMIN_USER_KEY: 'bus_admin_username',
+    ADMIN_PASS_KEY: 'bus_admin_password',
+    DEFAULT_ADMIN_USER: 'Maha123',
+    DEFAULT_ADMIN_PASS: 'Maha@123',
+    keys: {
+      students: 'bus_students', boarding: 'bus_boarding',
+      nopass: 'bus_nopass_today', absent: 'bus_absent_today',
+      sheetUrl: 'bus_sheet_url', incharges: 'bus_incharges',
+      buses: 'bus_list', colleges: 'bus_colleges',
+      scanFields: 'bus_scan_fields', boardFields: 'bus_board_fields',
+      studentFields: 'bus_student_fields', departments: 'bus_departments',
+      boardingPts: 'bus_boarding_points',
+    },
+    defaultBuses: [],
+    defaultColleges: ['MCE','MEI'],
+    passTypes: ['Semester'],
+    boardingPoints: ['Salem Bus Stand','Namakkal','Tiruchengode','Rasipuram','Erode','Sankagiri','Omalur','Mettur','Attur'],
+    departments: ['CSE','ECE','EEE','MECH','CIVIL','IT','MBA','MCA','Arts & Science'],
+  };
+  (function(){
+    var K = window.BUS_CONFIG.keys;
+    if(!localStorage.getItem(K.students))    localStorage.setItem(K.students, JSON.stringify([]));
+    if(!localStorage.getItem(K.buses))       localStorage.setItem(K.buses, JSON.stringify([]));
+    if(!localStorage.getItem(K.colleges))    localStorage.setItem(K.colleges, JSON.stringify(window.BUS_CONFIG.defaultColleges));
+    if(!localStorage.getItem(K.departments)) localStorage.setItem(K.departments, JSON.stringify(window.BUS_CONFIG.departments));
+    if(!localStorage.getItem(K.boardingPts)) localStorage.setItem(K.boardingPts, JSON.stringify(window.BUS_CONFIG.boardingPoints));
+    if(!localStorage.getItem(K.incharges))   localStorage.setItem(K.incharges, JSON.stringify([]));
+  })();
+}
+</script>
+<script>
+// ═══════════════════════════════════════════════════
+// FEES — Storage & helpers
+// ═══════════════════════════════════════════════════
+var FEES_KEY = 'bus_fees_data';   // [{id, busNo, point, fee, annual, active}]
+var _deleteId = null;
+var _editId   = null;
+
+function safeEsc(str) {
+  return (str||'').toString()
+    .replace(/&/g,'&amp;').replace(/</g,'&lt;')
+    .replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function getFees() {
+  try { return JSON.parse(localStorage.getItem(FEES_KEY)||'[]'); }
+  catch(e){ return []; }
+}
+function saveFees(arr) {
+  localStorage.setItem(FEES_KEY, JSON.stringify(arr));
+  // Broadcast so other tabs (and this page's storage listener) can refresh
+  try { localStorage.setItem('bus_fees_sync_ts', Date.now().toString()); } catch(e){}
+  if (window.BUS_SYNC && typeof window.BUS_SYNC.broadcast === 'function')
+    window.BUS_SYNC.broadcast('fees');
+}
+function uid() {
+  return Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+}
+
+// ── Get all buses from config or localStorage ──
+// buses.html stores bus list under 'bus_list' (BUS_CONFIG.keys.buses)
+// Each entry is an object: { id, name, route, capacity, ... }
+var DEFAULT_BUSES = [];
+function _extractBusNames(arr) {
+  return arr.map(function(b){ return (typeof b === 'object' && b !== null) ? (b.name || b.busNo || b.id || String(b)) : String(b); }).filter(Boolean);
+}
+function getBusList() {
+  try {
+    // Try all known localStorage keys where buses might be stored
+    var keysToTry = ['bus_list', 'bus_buses', 'buses', 'mahendra_buses', 'bus_data'];
+    for (var ki = 0; ki < keysToTry.length; ki++) {
+      var raw = localStorage.getItem(keysToTry[ki]);
+      if (raw) {
+        var parsed = JSON.parse(raw);
+        if (Array.isArray(parsed) && parsed.length) {
+          return _extractBusNames(parsed);
+        }
+        // Object like { B188: {...}, B190: {...} }
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          var keys = Object.keys(parsed);
+          if (keys.length) return keys;
+        }
+      }
+    }
+    // Derive bus list from bus_meta_data keys (most reliable — set by buses.html)
+    var metaRaw = localStorage.getItem('bus_meta_data');
+    if (metaRaw) {
+      var meta = JSON.parse(metaRaw);
+      if (meta && typeof meta === 'object') {
+        var metaKeys = Object.keys(meta);
+        if (metaKeys.length) return metaKeys;
+      }
+    }
+    // Derive bus list from existing fee records
+    var feesRaw = localStorage.getItem('bus_fees_data') || localStorage.getItem('bus_fees');
+    if (feesRaw) {
+      var fees = JSON.parse(feesRaw);
+      if (Array.isArray(fees) && fees.length) {
+        var busSet = {};
+        fees.forEach(function(f){ if(f.busNo) busSet[f.busNo] = true; });
+        var fromFees = Object.keys(busSet);
+        if (fromFees.length) return fromFees;
+      }
+    }
+    // Derive from student records
+    var stuRaw = localStorage.getItem('bus_students');
+    if (stuRaw) {
+      var stus = JSON.parse(stuRaw);
+      if (Array.isArray(stus) && stus.length) {
+        var stuBusSet = {};
+        stus.forEach(function(s){ if(s.busNo) stuBusSet[s.busNo] = true; });
+        var fromStus = Object.keys(stuBusSet);
+        if (fromStus.length) return fromStus;
+      }
+    }
+    // BUS_CONFIG / BUS_HELPERS fallback
+    if (window.BUS_CONFIG && window.BUS_CONFIG.buses && window.BUS_CONFIG.buses.length) return window.BUS_CONFIG.buses;
+    if (window.BUS_HELPERS && typeof window.BUS_HELPERS.getBuses === 'function') {
+      var hbuses = window.BUS_HELPERS.getBuses();
+      if (hbuses && hbuses.length) return _extractBusNames(hbuses);
+    }
+  } catch(e){}
+  return DEFAULT_BUSES;
+}
+
+// ── Get stops for a specific bus ──
+// Reads from bus_meta_data saved by buses.html (startPoint, stops[], endPoint)
+function getStopsForBus(busNo) {
+  try {
+    // PRIMARY: bus_meta_data saved by buses.html
+    var metaRaw = localStorage.getItem('bus_meta_data');
+    if (metaRaw) {
+      var meta = JSON.parse(metaRaw);
+      if (meta && meta[busNo]) {
+        var m = meta[busNo];
+        var pts = [];
+        if (m.startPoint) pts.push(m.startPoint);
+        if (m.stops && Array.isArray(m.stops)) m.stops.forEach(function(s){ if(s) pts.push(s); });
+        if (m.endPoint) pts.push(m.endPoint);
+        if (pts.length) return pts;
+      }
+    }
+    // Fallback: bus_boarding_points (keyed object only — flat array is NOT per-bus safe)
+    var allPts = JSON.parse(localStorage.getItem('bus_boarding_points')||'null');
+    if (allPts && typeof allPts === 'object' && !Array.isArray(allPts)) {
+      if (allPts[busNo] && allPts[busNo].length) return allPts[busNo];
+    }
+    // Fallback: derive stops from existing fee records for this bus
+    var feesRaw = localStorage.getItem('bus_fees_data') || localStorage.getItem('bus_fees');
+    if (feesRaw) {
+      var fees = JSON.parse(feesRaw);
+      if (Array.isArray(fees)) {
+        var busFeeStops = fees.filter(function(f){ return f.busNo === busNo && f.point; }).map(function(f){ return f.point; });
+        if (busFeeStops.length) return busFeeStops;
+      }
+    }
+    // Fallback: derive stops from student records for this bus
+    var stuRaw = localStorage.getItem('bus_students');
+    if (stuRaw) {
+      var stus = JSON.parse(stuRaw);
+      if (Array.isArray(stus)) {
+        var seen = {}, stuStops = [];
+        stus.forEach(function(s){
+          if (s.busNo === busNo && s.boardingAt && !seen[s.boardingAt]) {
+            seen[s.boardingAt] = true;
+            stuStops.push(s.boardingAt);
+          }
+        });
+        if (stuStops.length) return stuStops;
+      }
+    }
+    if (window.BUS_HELPERS && typeof window.BUS_HELPERS.getBoardingPointsForBus === 'function')
+      return window.BUS_HELPERS.getBoardingPointsForBus(busNo);
+    if (window.BUS_CONFIG && window.BUS_CONFIG.boardingPointsByBus && window.BUS_CONFIG.boardingPointsByBus[busNo])
+      return window.BUS_CONFIG.boardingPointsByBus[busNo];
+  } catch(e){}
+  return [];
+}
+
+// ── Get route info (startPoint, stops, endPoint) for display ──
+function getRouteInfoForBus(busNo) {
+  try {
+    var metaRaw = localStorage.getItem('bus_meta_data');
+    if (metaRaw) {
+      var meta = JSON.parse(metaRaw);
+      if (meta && meta[busNo]) return meta[busNo];
+    }
+  } catch(e){}
+  return {};
+}
+
+// ═══════════════════════════════════════════════════
+// SUMMARY STATS (all buses combined)
+// ═══════════════════════════════════════════════════
+function updateSummaryStats() {
+  var fees    = getFees();
+  var buses   = getBusList();
+  var totalStops = 0;
+  buses.forEach(function(b){ totalStops += getStopsForBus(b).length; });
+  if (totalStops === 0) totalStops = fees.length;
+  var withFee = fees.filter(function(f){ return f.fee > 0; });
+  var avg = withFee.length
+    ? Math.round(withFee.reduce(function(s,f){ return s+(+f.fee); },0) / withFee.length) : 0;
+  document.getElementById('statTotal').textContent    = buses.length;
+  document.getElementById('statActive').textContent   = totalStops;
+  document.getElementById('statInactive').textContent = withFee.length;
+  document.getElementById('statAvg').textContent      = avg ? '₹'+avg.toLocaleString('en-IN') : '₹0';
+}
+
+// ═══════════════════════════════════════════════════
+// BUS SELECTOR
+// ═══════════════════════════════════════════════════
+function populateBusSelector() { renderBusList(); }
+function onBusChange() {}
+
+/* ── BUS LIST (always visible, filtered by search) ── */
+function renderBusList() {
+  var busSearchInput = document.getElementById('busSearchInput');
+  var busSelector    = document.getElementById('busSelector');
+  var grid           = document.getElementById('busListGrid');
+  var busClearBtn    = document.getElementById('busClearBtn');
+  if (!busSearchInput || !grid) return;  // DOM not ready
+
+  var q       = (busSearchInput.value || '').toLowerCase().trim();
+  var buses   = getBusList();
+  var curVal  = busSelector ? busSelector.value : '';
+  var fees    = getFees();
+  var filtered = q ? buses.filter(function(b){ return b.toLowerCase().indexOf(q) !== -1; }) : buses;
+
+  if (busClearBtn) busClearBtn.style.display = q ? 'block' : 'none';
+
+  if (!filtered.length) {
+    grid.innerHTML = '<div style="text-align:center;padding:20px;color:var(--text3);font-size:13px">No bus found</div>';
+    return;
+  }
+
+  var html = '';
+  for (var bi = 0; bi < filtered.length; bi++) {
+    var b       = filtered[bi];
+    var busFees = fees.filter(function(f){ return f.busNo === b && f.fee > 0; });
+    var stops   = getStopsForBus(b);
+    var routeInfo = getRouteInfoForBus(b);
+    var isActive = b === curVal;
+    var allSet  = stops.length > 0 && busFees.length >= stops.length;
+    var someSet = busFees.length > 0 && !allSet;
+
+    var dotColor = allSet ? 'var(--green)' : someSet ? 'var(--amber)' : 'var(--border2)';
+    var feeTxt   = allSet
+      ? '<span style="font-size:10px;color:var(--green2);font-weight:800">&#10003; All fees set</span>'
+      : someSet
+        ? '<span style="font-size:10px;color:var(--amber2);font-weight:800">' + busFees.length + '/' + stops.length + ' set</span>'
+        : '<span style="font-size:10px;color:var(--text3)">No fees set</span>';
+
+    // Route points summary line
+    var routeLine = '';
+    if (routeInfo.startPoint || routeInfo.endPoint || (routeInfo.stops && routeInfo.stops.length)) {
+      var parts = [];
+      if (routeInfo.startPoint) parts.push('<span style="color:#4ade80">🟢 ' + safeEsc(routeInfo.startPoint) + '</span>');
+      if (routeInfo.stops && routeInfo.stops.length) {
+        routeInfo.stops.forEach(function(s){ if(s) parts.push('<span style="color:#fbbf24">🟡 ' + safeEsc(s) + '</span>'); });
+      }
+      if (routeInfo.endPoint) parts.push('<span style="color:#f87171">🔴 ' + safeEsc(routeInfo.endPoint) + '</span>');
+      routeLine = '<div style="display:flex;flex-wrap:wrap;gap:4px;margin-top:4px;align-items:center">'
+        + parts.join('<span style="color:var(--text3);font-size:9px">›</span>')
+        + '</div>';
+    }
+
+    var rowBg  = isActive ? 'rgba(34,211,238,0.08)' : 'var(--surface)';
+    var rowBdr = isActive ? 'var(--neon)' : 'var(--border)';
+    var nameColor = isActive ? 'var(--neon)' : '#fff';
+    var iconBg    = isActive ? 'var(--neon)' : 'var(--bg2)';
+    var arrowClr  = isActive ? 'var(--neon)' : 'var(--text3)';
+
+    html += '<div onclick="selectBus(\'' + safeEsc(b) + '\')"'
+          + ' style="display:flex;align-items:center;gap:12px;padding:12px 14px;'
+          + 'background:' + rowBg + ';border:1.5px solid ' + rowBdr + ';border-radius:12px;'
+          + 'margin-bottom:8px;cursor:pointer;transition:all .15s;">'
+          + '<div style="width:36px;height:36px;border-radius:10px;background:' + iconBg + ';'
+          + 'display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0">&#128653;</div>'
+          + '<div style="flex:1;min-width:0">'
+          + '<div style="font-family:var(--font-head);font-size:15px;font-weight:800;color:' + nameColor + '">' + safeEsc(b) + '</div>'
+          + '<div style="display:flex;align-items:center;gap:6px;margin-top:3px">'
+          + '<div style="width:7px;height:7px;border-radius:50%;background:' + dotColor + '"></div>'
+          + feeTxt
+          + '<span style="font-size:10px;color:var(--text3)">&#183; ' + stops.length + ' stops</span>'
+          + '</div>'
+          + routeLine
+          + '</div>'
+          + '<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="' + arrowClr + '" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>'
+          + '</div>';
+  }
+  grid.innerHTML = html;
+}
+
+function selectBus(busNo) {
+  document.getElementById('busSelector').value = busNo;
+  // DO NOT clear/change busSearchInput — keep user's typed search text
+  document.getElementById('busClearBtn').style.display = 'flex';
+  renderBusList();
+  renderTable(busNo);
+  // ── Auto-open the fee popup when a bus is selected ──
+  openBfp(busNo);
+}
+
+function showBusDropdown() {}
+function hideBusDropdownDelayed() {}
+function onBusSearchInput() { renderBusList(); }
+
+// ═══════════════════════════════════════════════════
+// BUS FEES POPUP (BFP)
+// ═══════════════════════════════════════════════════
+var _bfpBus = '';
+
+function openBfp(busNo) {
+  _bfpBus = busNo;
+  var stops = getStopsForBus(busNo);
+  var fees  = getFees();
+  var busFees = fees.filter(function(f){ return f.busNo === busNo; });
+
+  // Header
+  document.getElementById('bfpBusName').textContent = busNo;
+  var routeInfo = getRouteInfoForBus(busNo);
+  var routeSummary = '';
+  if (routeInfo.startPoint || routeInfo.endPoint) {
+    routeSummary = (routeInfo.startPoint ? '🟢 ' + routeInfo.startPoint : '') +
+      (routeInfo.startPoint && routeInfo.endPoint ? ' → ' : '') +
+      (routeInfo.endPoint ? '🔴 ' + routeInfo.endPoint : '') + ' · ';
+  }
+  document.getElementById('bfpSubText').textContent =
+    routeSummary + stops.length + ' stop' + (stops.length !== 1 ? 's' : '') + ' — enter ₹ semester fee for each';
+
+  // Stats
+  var setCount = busFees.filter(function(f){ return f.fee > 0; }).length;
+  document.getElementById('bfpTotalStops').textContent = stops.length;
+  document.getElementById('bfpSetCount').textContent   = setCount;
+  document.getElementById('bfpPendingCount').textContent = stops.length - setCount;
+
+  // Build stop rows
+  var body = document.getElementById('bfpBody');
+  if (!stops.length) {
+    body.innerHTML = '<div class="empty-state"><div class="empty-icon">🚌</div><div class="empty-msg">No stops configured for this bus.</div></div>';
+    document.getElementById('bfpModal').classList.remove('hidden');
+    return;
+  }
+
+  body.innerHTML = stops.map(function(stop, i) {
+    var rec    = busFees.find(function(f){ return f.point === stop; });
+    var curFee = rec && rec.fee ? rec.fee : '';
+    var hasF   = !!curFee;
+    var isFirst = i === 0;
+    var isLast  = i === stops.length - 1;
+    var dotBg   = isFirst ? 'var(--neon)' : isLast ? 'var(--amber)' : (hasF ? 'var(--green)' : 'var(--border2)');
+    var tag     = isFirst ? '🏁 Starting Point' : isLast ? '🏁 End Point' : 'Stop #' + (i + 1);
+
+    return [
+      '<div class="srow' + (hasF ? ' has-fee' : '') + '" id="bfrow_' + i + '">',
+        '<div class="srow-num" style="background:' + dotBg + '">' + (i + 1) + '</div>',
+        '<div class="srow-info">',
+          '<div class="srow-name">' + safeEsc(stop) + '</div>',
+          '<div class="srow-tag">' + tag + '</div>',
+        '</div>',
+        '<div class="srow-right">',
+          '<div style="display:flex;align-items:center;gap:5px;margin-bottom:3px">',
+            '<span class="srow-badge ' + (hasF ? 'set' : 'unset') + '" id="bfbadge_' + i + '">' + (hasF ? '✓ SET' : 'NOT SET') + '</span>',
+            hasF ? '<button class="srow-remove-btn" title="Remove fee" onclick="bfpRemoveOne(' + i + ',' + stops.length + ')">✕</button>' : '',
+          '</div>',
+          '<div class="srow-fee-lbl">₹ Semester Fee</div>',
+          '<input type="number" class="srow-input" id="bfin_' + i + '"',
+            ' data-stop="' + safeEsc(stop) + '"',
+            ' data-feeid="' + (rec ? rec.id : '') + '"',
+            ' value="' + (curFee || '') + '"',
+            ' placeholder="e.g. 2500"',
+            ' min="0" step="50"',
+            ' oninput="bfpInputChange(' + i + ', ' + stops.length + ')"',
+          '>',
+        '</div>',
+      '</div>'
+    ].join('');
+  }).join('');
+
+  // Show/hide Remove All bar
+  document.getElementById('bfpRemoveAllBar').style.display = setCount > 0 ? 'block' : 'none';
+  document.getElementById('bfpModal').classList.remove('hidden');
+}
+
+function bfpInputChange(idx, totalStops) {
+  var input = document.getElementById('bfin_' + idx);
+  var val   = input.value && +input.value > 0;
+  var badge = document.getElementById('bfbadge_' + idx);
+  var row   = document.getElementById('bfrow_' + idx);
+
+  if (val) {
+    badge.className   = 'srow-badge set';
+    badge.textContent = '✓ SET';
+    row.classList.add('has-fee');
+  } else {
+    badge.className   = 'srow-badge unset';
+    badge.textContent = 'NOT SET';
+    row.classList.remove('has-fee');
+  }
+
+  // Update live stats
+  var setCount = 0;
+  for (var i = 0; i < totalStops; i++) {
+    var el = document.getElementById('bfin_' + i);
+    if (el && el.value && +el.value > 0) setCount++;
+  }
+  document.getElementById('bfpSetCount').textContent     = setCount;
+  document.getElementById('bfpPendingCount').textContent = totalStops - setCount;
+}
+
+function bfpRemoveOne(idx, totalStops) {
+  var input = document.getElementById('bfin_' + idx);
+  var badge = document.getElementById('bfbadge_' + idx);
+  var row   = document.getElementById('bfrow_' + idx);
+  if (!input) return;
+  // Clear the input value
+  input.value = '';
+  badge.className   = 'srow-badge unset';
+  badge.textContent = 'NOT SET';
+  row.classList.remove('has-fee');
+  // Hide remove button from this row
+  var rmBtn = row.querySelector('.srow-remove-btn');
+  if (rmBtn) rmBtn.style.display = 'none';
+  // Update live stats
+  var setCount = 0;
+  for (var i = 0; i < totalStops; i++) {
+    var el = document.getElementById('bfin_' + i);
+    if (el && el.value && +el.value > 0) setCount++;
+  }
+  document.getElementById('bfpSetCount').textContent     = setCount;
+  document.getElementById('bfpPendingCount').textContent = totalStops - setCount;
+}
+
+function bfpRemoveAll() {
+  var stops = getStopsForBus(_bfpBus);
+  for (var i = 0; i < stops.length; i++) {
+    var input = document.getElementById('bfin_' + i);
+    var badge = document.getElementById('bfbadge_' + i);
+    var row   = document.getElementById('bfrow_' + i);
+    if (input) input.value = '';
+    if (badge) { badge.className = 'srow-badge unset'; badge.textContent = 'NOT SET'; }
+    if (row)   {
+      row.classList.remove('has-fee');
+      var rmBtn = row.querySelector('.srow-remove-btn');
+      if (rmBtn) rmBtn.style.display = 'none';
+    }
+  }
+  document.getElementById('bfpSetCount').textContent     = '0';
+  document.getElementById('bfpPendingCount').textContent = stops.length;
+  showToast('🗑️ All fees cleared — click Save to confirm', '');
+}
+
+function saveBfp() {
+  var busNo = _bfpBus;
+  if (!busNo) return;
+  var stops   = getStopsForBus(busNo);
+  var fees    = getFees();
+  var added   = 0, updated = 0;
+
+  stops.forEach(function(stop, i) {
+    var input  = document.getElementById('bfin_' + i);
+    if (!input) return;
+    var feeVal = input.value ? +input.value : 0;
+    var feeId  = input.getAttribute('data-feeid');
+
+    if (feeId) {
+      var rec = fees.find(function(f){ return f.id === feeId; });
+      if (rec) {
+        rec.fee    = feeVal;
+        rec.annual = feeVal ? feeVal * 2 : rec.annual;
+        rec.active = feeVal > 0;
+        updated++;
+      }
+    } else if (feeVal > 0) {
+      fees.push({ id: uid(), busNo: busNo, point: stop, fee: feeVal, annual: feeVal * 2, active: true });
+      added++;
+    }
+  });
+
+  saveFees(fees);
+
+  // ── AUTO-ASSIGN: automatically set boarding point fee for unpaid students ──
+  var students    = getStudents();
+  var autoAssigned = 0;
+  var today       = new Date().toISOString().slice(0, 10);
+  var freshFees   = getFees(); // re-read after save
+
+  students.forEach(function(s) {
+    if (s.feePaid) return; // already paid → skip
+
+    var sBus   = (s.busNo      || '').toString().trim().toLowerCase();
+    var sPoint = (s.boardingAt || '').toString().trim().toLowerCase();
+    if (!sPoint) return; // no boarding point set → skip
+
+    // Match by bus + stop first, fallback to stop only
+    var match = freshFees.find(function(f) {
+      return (f.busNo || '').toString().trim().toLowerCase() === sBus &&
+             (f.point || '').toString().trim().toLowerCase() === sPoint &&
+             f.fee > 0;
+    });
+    if (!match) {
+      match = freshFees.find(function(f) {
+        return (f.point || '').toString().trim().toLowerCase() === sPoint && f.fee > 0;
+      });
+    }
+    if (!match) return; // no fee configured for this stop
+
+    s.feePaid     = true;
+    s.active      = true;
+    s.feeAmount   = match.fee;
+    s.feeTotalFee = match.fee;
+    s.feePayType  = 'full';
+    s.feeBalance  = 0;
+    s.feePaidDate = today;
+    if (!s.feeReceiptNo) {
+      var roll = (s.rollNo || s.id || 'STU').replace(/\s+/g, '');
+      s.feeReceiptNo = 'AG-' + roll + '-' + today.replace(/-/g, '');
+    }
+    autoAssigned++;
+  });
+
+  if (autoAssigned > 0) {
+    saveStudents(students);
+  }
+
+  updateSummaryStats();
+  closeBfp();
+
+  var parts = [];
+  if (added)        parts.push(added        + ' fee' + (added   > 1 ? 's' : '') + ' added');
+  if (updated)      parts.push(updated      + ' fee' + (updated > 1 ? 's' : '') + ' updated');
+  if (autoAssigned) parts.push('✨ ' + autoAssigned + ' student' + (autoAssigned > 1 ? 's' : '') + ' auto fee assigned!');
+  showToast('✅ ' + (parts.join(' · ') || 'No changes'), 'success');
+}
+
+function closeBfp() {
+  document.getElementById('bfpModal').classList.add('hidden');
+  _bfpBus = '';
+  renderBusList();
+}
+
+function clearBusSearch() {
+  document.getElementById('busSelector').value = '';
+  document.getElementById('busSearchInput').value = '';
+  document.getElementById('busClearBtn').style.display = 'none';
+  document.getElementById('busRouteArea').style.display = 'none';
+  
+  renderBusList();
+}
+
+// ═══════════════════════════════════════════════════
+// RENDER TABLE (for selected bus)
+// ═══════════════════════════════════════════════════
+function renderTable(busNo) {
+  busNo = busNo || document.getElementById('busSelector').value;
+
+  // Sync clear button
+  var clearBtn = document.getElementById('busClearBtn');
+  if (busNo && clearBtn) clearBtn.style.display = 'flex';
+
+  updateSummaryStats();
+
+  if (!busNo) {
+    document.getElementById('busRouteArea').style.display = 'none';
+    
+    return;
+  }
+  document.getElementById('busRouteArea').style.display = 'none';
+  
+
+  var stops = getStopsForBus(busNo);
+  var fees  = getFees().filter(function(f){ return f.busNo === busNo; });
+
+  // Route header
+  document.getElementById('routeTitle').textContent    = '🚌 Bus: ' + busNo;
+  document.getElementById('routeSub').textContent      = stops.length + ' stopping points';
+  document.getElementById('routeStopCount').textContent = stops.length;
+
+  var tbody = document.getElementById('feesTableBody');
+  var empty = document.getElementById('feesEmptyState');
+
+  if (!stops.length) {
+    tbody.innerHTML = '';
+    empty.style.display = 'block';
+    return;
+  }
+  empty.style.display = 'none';
+
+  // Build rows — one per stop
+  tbody.innerHTML = stops.map(function(stopName, idx) {
+    var feeRec   = fees.find(function(f){ return f.point === stopName; });
+    var semFee   = feeRec && feeRec.fee    ? '₹'+Number(feeRec.fee).toLocaleString('en-IN')    : '—';
+    var annFee   = feeRec && feeRec.annual ? '₹'+Number(feeRec.annual).toLocaleString('en-IN') : '—';
+    var isActive = feeRec ? !!feeRec.active : false;
+    var hasRec   = !!feeRec;
+
+    // Route visual: first=start, last=end, middle=stop dot
+    var dotColor = hasRec ? (isActive ? 'var(--green)' : 'var(--text3)') : 'var(--border3)';
+
+    var _hideEditDel      = window._MBP_FEE_HIDE_EDIT_DEL;
+    var _hideStatusToggle = window._MBP_FEE_HIDE_STATUS_TOGGLE;
+
+    var actionBtns = '';
+    if (!_hideEditDel) {
+      actionBtns = hasRec
+        ? '<button class="act-btn act-edit" onclick="openEditModal(\''+feeRec.id+'\')">✏️ Edit</button> <button class="act-btn act-del" onclick="confirmDelete(\''+feeRec.id+'\',\''+safeEsc(stopName)+'\')">🗑️</button>'
+        : '<button class="act-btn act-edit" style="background:rgba(16,185,129,0.1);border-color:rgba(16,185,129,0.4);color:#34d399" onclick="openAddForStop(\''+safeEsc(busNo)+'\',\''+safeEsc(stopName)+'\')">+ Fee Set</button>';
+    }
+
+    var statusCell;
+    if (hasRec && !_hideStatusToggle) {
+      statusCell = '<div class="status-toggle-wrap"><label class="toggle-switch"><input type="checkbox"'+(isActive?' checked':'')+' onchange="toggleStatus(\''+feeRec.id+'\',this.checked)"><span class="toggle-slider"></span></label><span class="status-label '+(isActive?'active':'inactive')+'" id="sl_'+feeRec.id+'">'+(isActive?'ACTIVE':'INACTIVE')+'</span></div>';
+    } else if (hasRec) {
+      statusCell = '<span class="status-label '+(isActive?'active':'inactive')+'">'+(isActive?'ACTIVE':'INACTIVE')+'</span>';
+    } else {
+      statusCell = '<span style="font-size:11px;color:var(--text3)">— no fee set —</span>';
+    }
+
+        return [
+      '<tr>',
+        // Stop number with route line visual
+        '<td style="width:44px">',
+          '<div style="display:flex;flex-direction:column;align-items:center;gap:0">',
+            idx > 0 ? '<div style="width:2px;height:8px;background:var(--border2);margin:0 auto"></div>' : '<div style="height:8px"></div>',
+            '<div style="width:28px;height:28px;border-radius:50%;background:'+(idx===0?'var(--neon)':idx===stops.length-1?'var(--amber)':dotColor)+';display:flex;align-items:center;justify-content:center;font-family:var(--font-head);font-size:12px;font-weight:800;color:#fff;flex-shrink:0">'+(idx+1)+'</div>',
+            idx < stops.length-1 ? '<div style="width:2px;height:8px;background:var(--border2);margin:0 auto"></div>' : '<div style="height:8px"></div>',
+          '</div>',
+        '</td>',
+        // Stop name
+        '<td>',
+          '<div class="bp-badge">',
+            '<span class="bp-dot" style="background:'+dotColor+'"></span>',
+            safeEsc(stopName),
+          '</div>',
+          idx===0 ? '<div style="font-size:10px;color:var(--neon2);margin-top:2px">🏁 Starting Point</div>'
+          : idx===stops.length-1 ? '<div style="font-size:10px;color:var(--amber2);margin-top:2px">🏁 End Point</div>'
+          : '',
+        '</td>',
+        // Semester fee
+        '<td>',
+          hasRec
+            ? '<span class="fee-amount">'+semFee+'</span>'
+            : '<span style="font-size:12px;color:var(--text3)">—</span>',
+        '</td>',
+        // Annual fee
+        '<td>',
+          hasRec
+            ? '<span style="font-family:var(--font-head);font-size:15px;font-weight:800;color:var(--amber2)">'+annFee+'</span>'
+            : '<span style="font-size:12px;color:var(--text3)">—</span>',
+        '</td>',
+        // Status
+        '<td>'+statusCell+'</td>',
+        // Actions
+        '<td><div style="display:flex;gap:6px;flex-wrap:wrap">'+actionBtns+'</div></td>',
+      '</tr>'
+    ].join('');
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// TOGGLE STATUS
+// ═══════════════════════════════════════════════════
+function toggleStatus(id, checked) {
+  var fees = getFees();
+  var f = fees.find(function(x){ return x.id===id; });
+  if (!f) return;
+  f.active = checked;
+  saveFees(fees);
+  renderTable();
+  showToast(checked ? '✅ Marked Active' : '⛔ Marked Inactive', checked?'success':'');
+}
+
+// ═══════════════════════════════════════════════════
+// FILTER (kept for compat — not shown in new UI)
+// ═══════════════════════════════════════════════════
+var _currentFilter = 'all';
+function setFilter(btn, val) { _currentFilter = val; renderTable(); }
+
+// ═══════════════════════════════════════════════════
+// MODAL — MODAL BUS & STOP POPULATION
+// ═══════════════════════════════════════════════════
+function populateModalBus(selectedBus) {
+  var buses = getBusList();
+  var sel   = document.getElementById('fModalBus');
+  sel.innerHTML = '<option value="">-- Select Bus --</option>' +
+    buses.map(function(b){
+      return '<option value="'+safeEsc(b)+'"'+(b===selectedBus?' selected':'')+'>🚌 '+safeEsc(b)+'</option>';
+    }).join('');
+  if (selectedBus) populateModalStops(selectedBus, null);
+}
+
+function onModalBusChange() {
+  var bus = document.getElementById('fModalBus').value;
+  populateModalStops(bus, null);
+}
+
+function populateModalStops(busNo, selectedStop) {
+  var sel = document.getElementById('fModalPoint');
+  if (!busNo) {
+    sel.innerHTML = '<option value="">-- Select Stop (choose bus first) --</option>';
+    return;
+  }
+  var stops   = getStopsForBus(busNo);
+  var fees    = getFees().filter(function(f){ return f.busNo===busNo; });
+  var editId  = document.getElementById('fModalEditId').value;
+  // Filter out stops that already have fees (except the one being edited)
+  var usedStops = fees
+    .filter(function(f){ return f.id !== editId; })
+    .map(function(f){ return f.point; });
+  var available = stops.filter(function(s){ return !usedStops.includes(s); });
+
+  if (!available.length && !selectedStop) {
+    sel.innerHTML = '<option value="">All stops for this bus already have fees set</option>';
+    return;
+  }
+  sel.innerHTML = '<option value="">-- Select Stop --</option>' +
+    (selectedStop && !available.includes(selectedStop) ? ['<option value="'+safeEsc(selectedStop)+'" selected>'+safeEsc(selectedStop)+'</option>'] : []).join('') +
+    available.map(function(s, i){
+      return '<option value="'+safeEsc(s)+'"'+(s===selectedStop?' selected':'')+'>'+(i+1)+'. '+safeEsc(s)+'</option>';
+    }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// MODAL — OPEN ADD / EDIT / ADD-FOR-STOP
+// ═══════════════════════════════════════════════════
+function openAddModal() {
+  // If a bus is already selected, open the quick fees popup directly
+  var curBus = document.getElementById('busSelector').value;
+  if (curBus) {
+    openBfp(curBus);
+    return;
+  }
+  // No bus selected — show dropdown so user picks a bus first
+  document.getElementById('busSearchInput').focus();
+  showBusDropdown();
+  showToast('⬆️ Select a bus first to set fees', '');
+}
+
+function openAddForStop(busNo, stopName) {
+  // Open full bus popup — user can set fee for this stop along with others
+  openBfp(busNo);
+  // Highlight the specific stop input after render
+  setTimeout(function(){
+    var stops = getStopsForBus(busNo);
+    var idx   = stops.indexOf(stopName);
+    if (idx >= 0) {
+      var inp = document.getElementById('bfin_' + idx);
+      if (inp) {
+        inp.focus();
+        inp.style.borderColor = 'var(--neon)';
+        inp.style.boxShadow   = '0 0 0 3px rgba(34,211,238,0.15)';
+        // scroll into view
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, 120);
+}
+
+function openEditModal(id) {
+  var fees = getFees();
+  var f    = fees.find(function(x){ return x.id===id; });
+  if (!f) return;
+  // Open full bus popup for that bus
+  openBfp(f.busNo);
+  // Highlight the specific stop input after render
+  setTimeout(function(){
+    var stops = getStopsForBus(f.busNo);
+    var idx   = stops.indexOf(f.point);
+    if (idx >= 0) {
+      var inp = document.getElementById('bfin_' + idx);
+      if (inp) {
+        inp.focus();
+        inp.style.borderColor = 'var(--amber)';
+        inp.style.boxShadow   = '0 0 0 3px rgba(245,158,11,.2)';
+        inp.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+    }
+  }, 120);
+}
+
+function closeFeeModal() {
+  document.getElementById('feeModal').classList.add('hidden');
+}
+
+function onSemFeeInput() {
+  var fee  = +document.getElementById('fModalFee').value;
+  var hint = document.getElementById('feeAutoAnnualHint');
+  var ann  = document.getElementById('fModalAnnual');
+  if (window._MBP_FEE_NO_AUTOCALC) {
+    hint.textContent = 'Auto-calculate disabled in Settings';
+    hint.style.color = 'var(--text3)';
+    ann.placeholder  = 'Enter annual fee manually';
+    return;
+  }
+  if (fee > 0) {
+    hint.textContent = '✅ Annual auto = ₹'+((fee*2).toLocaleString('en-IN'));
+    hint.style.color = 'var(--green2)';
+    ann.placeholder  = '₹'+(fee*2).toLocaleString('en-IN')+' (auto)';
+  } else {
+    hint.textContent = 'Enter the semester fee manually';
+    hint.style.color = 'var(--neon2)';
+    ann.placeholder  = 'Auto: semester × 2';
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// SAVE FEE
+// ═══════════════════════════════════════════════════
+function saveFee() {
+  var busNo  = document.getElementById('fModalBus').value.trim();
+  var point  = document.getElementById('fModalPoint').value.trim();
+  var fee    = document.getElementById('fModalFee').value;
+  var annual = document.getElementById('fModalAnnual').value;
+  var active = document.getElementById('fModalActive').checked;
+  var editId = document.getElementById('fModalEditId').value;
+
+  if (!busNo)          { showToast('⚠️ Please select a Bus', 'error'); return; }
+  if (!point)          { showToast('⚠️ Please select a Stop', 'error'); return; }
+  if (!fee || +fee<=0) { showToast('⚠️ Please enter the semester fee', 'error'); return; }
+
+  /* Confirm before save (settings: confirmFee) */
+  if (!window._MBP_FEE_NO_CONFIRM) {
+    var action = editId ? 'update' : 'add';
+    if (!confirm('Confirm ' + action + ' fee for ' + point + ' (Bus: ' + busNo + ')?')) return;
+  }
+
+  var fees      = getFees();
+  var annualVal = annual ? +annual : (window._MBP_FEE_NO_AUTOCALC ? 0 : +fee * 2);
+
+  if (editId) {
+    var idx = fees.findIndex(function(f){ return f.id===editId; });
+    if (idx < 0) { showToast('⚠️ Record not found','error'); return; }
+    fees[idx].busNo  = busNo;
+    fees[idx].point  = point;
+    fees[idx].fee    = +fee;
+    fees[idx].annual = annualVal;
+    fees[idx].active = active;
+    saveFees(fees);
+    showToast('✅ Fee updated','success');
+  } else {
+    fees.push({ id:uid(), busNo:busNo, point:point, fee:+fee, annual:annualVal, active:active });
+    saveFees(fees);
+    showToast('✅ Fee added — '+point,'success');
+  }
+  closeFeeModal();
+  renderTable(busNo);
+  updateSummaryStats();
+  // sync bus selector
+  document.getElementById('busSelector').value = busNo;
+}
+
+// ═══════════════════════════════════════════════════
+// DELETE
+// ═══════════════════════════════════════════════════
+function confirmDelete(id, name) {
+  _deleteId = id;
+  document.getElementById('confirmMsg').innerHTML =
+    '<b style="color:var(--neon)">'+safeEsc(name)+'</b> — Are you sure you want to delete this stop fee?<br><span style="font-size:11px;color:var(--text3)">This cannot be undone.</span>';
+  document.getElementById('confirmModal').classList.remove('hidden');
+}
+function closeConfirm() {
+  _deleteId = null;
+  document.getElementById('confirmModal').classList.add('hidden');
+}
+function doDelete() {
+  if (!_deleteId) return;
+  var fees = getFees().filter(function(f){ return f.id!==_deleteId; });
+  saveFees(fees);
+  closeConfirm();
+  renderTable();
+  updateSummaryStats();
+  showToast('🗑️ Deleted','');
+}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+var _toastTimer = null;
+function showToast(msg, type) {
+  var el = document.getElementById('feesToast');
+  el.textContent = msg;
+  el.className   = 'show '+(type||'');
+  clearTimeout(_toastTimer);
+  _toastTimer = setTimeout(function(){ el.className=''; }, 2400);
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+// Deferred init — called after settings-loader.js sets feature flags
+window._MBP_FEES_INIT = function init() {
+  var dl = document.getElementById('feesDateLabel');
+  if (dl) dl.textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  try { populateBusSelector(); } catch(e) { console.error('populateBusSelector error:', e); }
+  try { renderStatusTable(); }   catch(e) { console.error('renderStatusTable error:', e); }
+  try { renderBillCards(); }     catch(e) { console.error('renderBillCards error:', e); }
+  try { updateSummaryStats(); }  catch(e) { console.error('updateSummaryStats error:', e); }
+  
+
+  // Pre-compute unpaid badge
+  (function updateUnpaidBadge() {
+    var students = getStudents ? getStudents() : [];
+    var unpaid   = students.filter(function(s){ return !s.feePaid; }).length;
+    var badge    = document.getElementById('unpaidBadge');
+    if (badge && unpaid > 0) { badge.textContent=unpaid; badge.style.display='inline'; }
+  })();
+
+  if (window.BUS_SYNC && typeof window.BUS_SYNC.onchange === 'function') {
+    window.BUS_SYNC.onchange(function(key) {
+      if (key==='boardingPts') populateBusSelector();
+      if (key==='students') {
+        var unpaid = (getStudents?getStudents():[]).filter(function(s){ return !s.feePaid; }).length;
+        var badge  = document.getElementById('unpaidBadge');
+        if (badge) { badge.textContent=unpaid; badge.style.display=unpaid>0?'inline':'none'; }
+        if (document.getElementById('tabStatus').style.display!=='none') {
+          renderStatusTable();
+          renderBillCards();
+        }
+      }
+    });
+  }
+}; // end _MBP_FEES_INIT
+
+
+// ═══════════════════════════════════════════════════
+// TAB SWITCHING
+// ═══════════════════════════════════════════════════
+function switchTab(tab) {
+  // 'bills' is treated as 'status' main tab (both shown together)
+  var mainTab = (tab === 'bills') ? 'status' : tab;
+  document.getElementById('tabFees').style.display    = mainTab === 'fees'   ? 'block' : 'none';
+  document.getElementById('tabStatus').style.display  = mainTab === 'status' ? 'block' : 'none';
+  document.getElementById('tabBtnFees').classList.toggle('active',   mainTab === 'fees');
+  document.getElementById('tabBtnStatus').classList.toggle('active', mainTab === 'status');
+  if (mainTab === 'status') {
+    renderStatusTable();
+    renderBillCards();
+    // Scroll to Bills section if 'bills' was specifically requested
+    if (tab === 'bills') {
+      setTimeout(function() {
+        var billsEl = document.getElementById('subBills');
+        if (billsEl) billsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    }
+  }
+  if (mainTab === 'fees') renderBusList();
+}
+
+// switchSubTab kept for backward compatibility — now both sections always show
+function switchSubTab(sub) {
+  // Both subStatus and subBills are always visible — just render both
+  renderStatusTable();
+  renderBillCards();
+  // If 'bills' requested, scroll to it
+  if (sub === 'bills') {
+    setTimeout(function() {
+      var billsEl = document.getElementById('subBills');
+      if (billsEl) billsEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }, 100);
+  }
+}
+
+// ═══════════════════════════════════════════════════
+// DASHBOARD NAVIGATION — Auto-apply filter from sessionStorage
+// ═══════════════════════════════════════════════════
+document.addEventListener('DOMContentLoaded', function() {
+  var nav = sessionStorage.getItem('feeNav');
+  if (!nav) return;
+  sessionStorage.removeItem('feeNav');
+
+  setTimeout(function() {
+    if (nav === 'paid') {
+      // Go to Status tab → Fee Status subtab → filter Paid
+      switchTab('status');
+      switchSubTab('status');
+      var btn = document.querySelector('[data-sf="paid"]');
+      if (btn) setSFilter(btn, 'paid');
+
+    } else if (nav === 'unpaid') {
+      // Go to Status tab → Fee Status subtab → filter Unpaid
+      switchTab('status');
+      switchSubTab('status');
+      var btn = document.querySelector('[data-sf="unpaid"]');
+      if (btn) setSFilter(btn, 'unpaid');
+
+    } else if (nav === 'signed') {
+      // Go to Status tab → TM Sign & Bills subtab → filter Signed
+      switchTab('status');
+      switchSubTab('bills');
+      var btn = document.querySelector('[data-bfilter="signed"]');
+      if (btn) setBillFilter(btn, 'signed');
+    }
+  }, 300);
+});
+
+// ═══════════════════════════════════════════════════
+// STUDENT FEE STATUS
+// ═══════════════════════════════════════════════════
+var _sFilter = 'all';
+
+function getStudents() {
+  try {
+    var key = (window.BUS_CONFIG && window.BUS_CONFIG.keys) ? window.BUS_CONFIG.keys.students : 'bus_students';
+    return JSON.parse(localStorage.getItem(key) || '[]');
+  } catch(e) { return []; }
+}
+
+function saveStudents(arr) {
+  var key = (window.BUS_CONFIG && window.BUS_CONFIG.keys) ? window.BUS_CONFIG.keys.students : 'bus_students';
+  localStorage.setItem(key, JSON.stringify(arr));
+  // Ping pass-checker (other tabs) so barcode result refreshes instantly
+  try { localStorage.setItem('bc_fee_sync_ts', Date.now().toString()); } catch(e){}
+  if (window.BUS_SYNC && typeof window.BUS_SYNC.broadcast === 'function')
+    window.BUS_SYNC.broadcast('students');
+}
+
+function setSFilter(btn, val) {
+  _sFilter = val;
+  document.querySelectorAll('[data-sf]').forEach(function(b){ b.classList.remove('active'); });
+  btn.classList.add('active');
+  renderStatusTable();
+}
+
+function renderStatusTable() {
+  if (!document.getElementById('statusSearch')) return;  // DOM not ready
+  var students = getStudents();
+  var search   = (document.getElementById('statusSearch').value || '').toLowerCase().trim();
+
+  // Stats
+  var paid      = students.filter(function(s){ return s.feePaid && s.feePayType !== 'partial'; });
+  var partial   = students.filter(function(s){ return s.feePaid && s.feePayType === 'partial'; });
+  var unpaid    = students.filter(function(s){ return !s.feePaid; });
+  var collected = students.filter(function(s){ return s.feePaid; }).reduce(function(sum,s){ return sum + (s.feeAmount ? +s.feeAmount : 0); }, 0);
+
+  document.getElementById('ss_total').textContent     = students.length;
+  document.getElementById('ss_paid').textContent      = paid.length;
+  document.getElementById('ss_unpaid').textContent    = unpaid.length + (partial.length > 0 ? ' (+' + partial.length + ' partial)' : '');
+  document.getElementById('ss_collected').textContent = '₹' + collected.toLocaleString('en-IN');
+
+  // Update unpaid badge on tab button
+  var badge = document.getElementById('unpaidBadge');
+  var pendingCount = unpaid.length + partial.length;
+  if (pendingCount > 0) {
+    badge.textContent = pendingCount;
+    badge.style.display = 'inline';
+  } else {
+    badge.style.display = 'none';
+  }
+
+  // Unpaid banner
+  var banner = document.getElementById('quickPayBanner');
+  var msg    = document.getElementById('quickPayMsg');
+  if (unpaid.length > 0 || partial.length > 0) {
+    banner.style.display = 'block';
+    var parts = [];
+    if (unpaid.length) parts.push(unpaid.length + ' not paid');
+    if (partial.length) parts.push(partial.length + ' partial');
+    msg.textContent = '⚠️ ' + parts.join(', ') + ' · Total pending: ₹' + getPendingTotal(unpaid.concat(partial)).toLocaleString('en-IN');
+  } else {
+    banner.style.display = 'none';
+  }
+
+  // Cards now handle display — just trigger renderBillCards
+  renderBillCards();
+}
+
+function getPendingTotal(unpaidStudents) {
+  var fees = getFees();
+  return unpaidStudents.reduce(function(sum, s) {
+    var match = fees.find(function(f){
+      return (f.busNo === s.busNo || !f.busNo) && (f.point === s.boardingAt);
+    });
+    return sum + (match && match.fee ? +match.fee : 0);
+  }, 0);
+}
+
+// ── Mark unpaid directly ──
+function markFeeStatus(id, paid) {
+  var students = getStudents();
+  var idx = students.findIndex(function(s){ return s.id === id; });
+  if (idx < 0) return;
+  students[idx].feePaid = paid;
+  students[idx].active  = paid; // sync active with fee paid
+  if (paid && !students[idx].feePaidDate) {
+    students[idx].feePaidDate = new Date().toISOString().slice(0,10);
+  }
+  if (!paid) {
+    students[idx].feePaidDate  = '';
+    students[idx].feeReceiptNo = '';
+    students[idx].feeAmount    = '';
+    students[idx].feePayType   = '';
+    students[idx].feeBalance   = 0;
+    students[idx].feeTotalFee  = '';
+  }
+  saveStudents(students);
+  renderStatusTable();
+  renderBillCards();
+  showToast(paid ? '✅ Fee Paid — Pass Activated' : '⚠️ Marked Unpaid — Pass Deactivated', paid ? 'success' : '');
+}
+
+// ── Open pay modal for quick payment entry ──
+var _payStudentId = null;
+function openPayModal(id) {
+  _payStudentId = id;
+  var students = getStudents();
+  var s = students.find(function(x){ return x.id === id; });
+  if (!s) return;
+
+  // Pre-fill amount from boarding point fee (case-insensitive, trim-safe)
+  var fees = getFees();
+  var _pmBus   = (s.busNo      || '').toString().trim().toLowerCase();
+  var _pmPoint = (s.boardingAt || '').toString().trim().toLowerCase();
+  var match = fees.find(function(f){
+    var fBus   = (f.busNo || '').toString().trim().toLowerCase();
+    var fPoint = (f.point || '').toString().trim().toLowerCase();
+    return fBus === _pmBus && fPoint === _pmPoint && f.fee > 0;
+  });
+  if (!match) match = fees.find(function(f){
+    var fPoint = (f.point || '').toString().trim().toLowerCase();
+    return fPoint === _pmPoint && f.fee > 0;
+  });
+  var suggestedFee = match && match.fee ? +match.fee : '';
+
+  document.getElementById('pm_name').textContent        = s.name + (s.rollNo ? ' (' + s.rollNo + ')' : '');
+  document.getElementById('pm_stop').textContent        = s.boardingAt || '—';
+  document.getElementById('pm_total_fee_lbl').textContent = suggestedFee ? '₹' + Number(suggestedFee).toLocaleString('en-IN') : '—';
+  document.getElementById('pm_suggested_fee').value     = suggestedFee || '';
+
+  // Detect existing partial payment
+  var isPartial = s.feePayType === 'partial';
+  var existingPaid = s.feeAmount ? +s.feeAmount : '';
+
+  document.getElementById('pm_amount').value  = existingPaid || suggestedFee;
+  document.getElementById('pm_receipt').value = s.feeReceiptNo || '';
+  document.getElementById('pm_date').value    = s.feePaidDate || new Date().toISOString().slice(0,10);
+
+  // Set pay type
+  selectPayType(isPartial ? 'partial' : 'full');
+  onPmAmountInput();
+
+  document.getElementById('payModal').classList.remove('hidden');
+}
+
+function selectPayType(type) {
+  document.getElementById('pm_pay_type').value = type;
+  var btnFull    = document.getElementById('pt_full');
+  var btnPartial = document.getElementById('pt_partial');
+  var submitBtn  = document.getElementById('pm_submit_btn');
+  var balWrap    = document.getElementById('pm_balance_wrap');
+
+  if (type === 'full') {
+    btnFull.className    = 'pay-type-btn selected-full';
+    btnPartial.className = 'pay-type-btn';
+    submitBtn.textContent = '✓ Confirm Full Payment';
+    submitBtn.style.background = 'linear-gradient(135deg,#00ff77,#059669)';
+    balWrap.style.display = 'none';
+    // auto-fill full amount
+    var sf = document.getElementById('pm_suggested_fee').value;
+    if (sf) document.getElementById('pm_amount').value = sf;
+  } else {
+    btnPartial.className = 'pay-type-btn selected-partial';
+    btnFull.className    = 'pay-type-btn';
+    submitBtn.textContent = '✓ Confirm Partial Payment';
+    submitBtn.style.background = 'linear-gradient(135deg,#ffdd00,#f59e0b)';
+    balWrap.style.display = 'block';
+    onPmAmountInput();
+  }
+}
+
+function onPmAmountInput() {
+  var type = document.getElementById('pm_pay_type').value;
+  if (type !== 'partial') return;
+  var paid = +document.getElementById('pm_amount').value || 0;
+  var total = +document.getElementById('pm_suggested_fee').value || 0;
+  var balance = total > 0 ? Math.max(0, total - paid) : 0;
+  document.getElementById('pm_balance_val').textContent = '₹' + balance.toLocaleString('en-IN');
+  document.getElementById('pm_balance_wrap').style.display = 'block';
+}
+
+function closePayModal() {
+  _payStudentId = null;
+  document.getElementById('payModal').classList.add('hidden');
+}
+
+function savePayment() {
+  if (!_payStudentId) return;
+  var students = getStudents();
+  var idx = students.findIndex(function(s){ return s.id === _payStudentId; });
+  if (idx < 0) return;
+
+  var amount  = +document.getElementById('pm_amount').value || 0;
+  var type    = document.getElementById('pm_pay_type').value;
+  var total   = +document.getElementById('pm_suggested_fee').value || 0;
+  var balance = (type === 'partial' && total > 0) ? Math.max(0, total - amount) : 0;
+
+  if (!amount) { showToast('⚠️ Please enter amount paid', 'error'); return; }
+
+  students[idx].feePaid      = true;
+  students[idx].active       = true;
+  students[idx].feePayType   = type;           // 'full' or 'partial'
+  students[idx].feeAmount    = amount;
+  students[idx].feeTotalFee  = total || '';
+  students[idx].feeBalance   = balance;
+  students[idx].feeReceiptNo = document.getElementById('pm_receipt').value.trim();
+  students[idx].feePaidDate  = document.getElementById('pm_date').value;
+  saveStudents(students);
+  closePayModal();
+  renderStatusTable();
+  var msg = type === 'partial'
+    ? '⚠️ Partial Payment recorded — Balance: ₹' + balance.toLocaleString('en-IN')
+    : '✅ Full Payment recorded — Pass Activated';
+  showToast(msg, type === 'partial' ? '' : 'success');
+}
+
+// ── Export fee status CSV ──
+function exportFeeCsv() {
+  var students = getStudents();
+  var rows = [['Name','Roll No','Reg No','College','Dept','Year','Bus No','Boarding At','Fee Status','Amount Paid','Receipt No','Paid Date']];
+  students.forEach(function(s) {
+    rows.push([
+      s.name||'', s.rollNo||'', s.regNo||'', s.college||'', s.dept||'', s.year||'',
+      s.busNo||'', s.boardingAt||'',
+      s.feePaid ? 'Paid' : 'Unpaid',
+      s.feeAmount||'', s.feeReceiptNo||'', s.feePaidDate||''
+    ]);
+  });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,' + encodeURIComponent(csv);
+  a.download = 'fee_status_' + new Date().toISOString().slice(0,10) + '.csv';
+  a.click();
+  showToast('✅ CSV exported', 'success');
+}
+
+</script>
+
+<!-- ── PAY MODAL ── -->
+
+<div class="modal-overlay hidden" id="payModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Record Payment
+      </div>
+      <button class="modal-close" onclick="closePayModal()">✕</button>
+    </div>
+
+    <!-- Student info -->
+    <div style="background:rgba(16,185,129,0.07);border:1px solid rgba(16,185,129,0.2);border-radius:9px;padding:10px 14px;margin-bottom:14px">
+      <div style="font-size:13px;font-weight:700;color:#34d399" id="pm_name"></div>
+      <div style="font-size:11px;color:var(--text3);margin-top:3px">
+        Boarding: <span id="pm_stop"></span>
+        &nbsp;·&nbsp; Total Fee: <span id="pm_total_fee_lbl" style="color:var(--neon);font-weight:700"></span>
+      </div>
+    </div>
+
+    <!-- Payment Type Toggle -->
+    <div style="font-size:11px;color:var(--text2);letter-spacing:.5px;text-transform:uppercase;font-weight:700;margin-bottom:8px">Payment Type</div>
+    <div class="pay-type-row">
+      <button class="pay-type-btn selected-full" id="pt_full" onclick="selectPayType('full')">
+        <span class="pt-icon">💰</span>
+        <span>Full Payment</span>
+        <span style="font-size:10px;font-weight:500;opacity:.8">Complete amount</span>
+      </button>
+      <button class="pay-type-btn" id="pt_partial" onclick="selectPayType('partial')">
+        <span class="pt-icon">💸</span>
+        <span>Partial Payment</span>
+        <span style="font-size:10px;font-weight:500;opacity:.8">Pay less now</span>
+      </button>
+    </div>
+
+    <!-- Amount Paid -->
+    <div class="form-group">
+      <label class="form-label">Amount Paid (₹) *</label>
+      <input type="number" class="form-input" id="pm_amount" placeholder="e.g. 8500" min="0" step="100"
+        oninput="onPmAmountInput()"
+        style="font-family:var(--font-head);font-size:18px;font-weight:800;color:var(--green2)">
+      <!-- Balance due (shown only for partial) -->
+      <div id="pm_balance_wrap" style="display:none">
+        <div class="balance-due-box" style="margin-top:8px">
+          <div>
+            <div class="balance-due-lbl">Balance Due</div>
+          </div>
+          <div class="balance-due-val" id="pm_balance_val">₹0</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Receipt Number</label>
+      <input type="text" class="form-input" id="pm_receipt" placeholder="e.g. RCP-2024-001">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Payment Date</label>
+      <input type="date" class="form-input" id="pm_date">
+    </div>
+
+    <input type="hidden" id="pm_pay_type" value="full">
+    <input type="hidden" id="pm_suggested_fee" value="">
+
+    <button class="btn-submit" id="pm_submit_btn" onclick="savePayment()">✓ Confirm Full Payment</button>
+    <button class="btn-cancel" onclick="closePayModal()">Cancel</button>
+  </div>
+</div>
+<!-- ── TM SETUP MODAL (Upload Signature + Set Password) ── -->
+<div class="modal-overlay hidden" id="tmSetupModal">
+  <div class="modal" style="max-width:480px">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        TM Signature Setup
+      </div>
+      <button class="modal-close" onclick="closeTmSetup()">✕</button>
+    </div>
+    <div style="background:rgba(34,211,238,0.08);border:1px solid rgba(34,211,238,0.2);border-radius:10px;padding:11px 14px;margin-bottom:16px;font-size:12px;color:var(--text2)">
+      <b style="color:var(--neon)">One-time Setup:</b> Upload your signature image and set a password. After this, just enter the password to sign any student's bill instantly.
+    </div>
+
+    <!-- Current signature preview -->
+    <div id="tmCurrentSigWrap" style="display:none;margin-bottom:14px;padding:12px;background:var(--surface);border:1px solid var(--border);border-radius:10px;text-align:center">
+      <div style="font-size:10px;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;font-weight:700">Current Signature</div>
+      <img id="tmCurrentSigImg" style="max-height:64px;max-width:200px;object-fit:contain;border-radius:6px;background:#fff;padding:6px" alt="TM Signature"/>
+      <div style="font-size:10px;color:var(--green2);margin-top:6px;font-weight:700">✓ Signature uploaded</div>
+    </div>
+
+    <!-- Combined Signature Box -->
+    <div class="form-group">
+      <label class="form-label">Signature *</label>
+
+      <!-- Draw Pad -->
+      <div style="position:relative;border:2px solid var(--border2);border-radius:12px;overflow:hidden;background:#fff;touch-action:none">
+        <canvas id="tmDrawCanvas" style="display:block;width:100%;height:150px;cursor:crosshair"></canvas>
+        <div id="tmDrawHint" style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:12px;color:#94a3b8;pointer-events:none;font-style:italic">✍️ Draw your signature here…</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-top:5px">
+        <button onclick="clearTmDraw()" style="padding:4px 12px;border-radius:7px;font-size:11px;font-weight:800;background:rgba(239,68,68,.1);border:1px solid rgba(239,68,68,.35);color:#f87171;cursor:pointer;font-family:var(--font-body)">✕ Clear</button>
+      </div>
+
+      <!-- OR Divider -->
+      <div style="display:flex;align-items:center;gap:10px;margin:10px 0">
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+        <div style="font-size:11px;color:var(--text3);font-weight:700">OR</div>
+        <div style="flex:1;height:1px;background:var(--border)"></div>
+      </div>
+
+      <!-- Upload -->
+      <div onclick="document.getElementById('tmSigFileInput').click()"
+        style="border:1.5px dashed var(--border2);border-radius:10px;padding:12px;text-align:center;cursor:pointer;background:var(--bg2);transition:border-color .2s">
+        <span style="font-size:12px;color:var(--text2);font-weight:700">📁 Upload signature image</span>
+        <span style="font-size:10px;color:var(--text3);margin-left:6px">PNG / JPG</span>
+      </div>
+      <input type="file" id="tmSigFileInput" accept="image/*" style="display:none" onchange="onTmSigFileChange(event)">
+      <div id="tmSigPreviewWrap" style="display:none;margin-top:8px;text-align:center">
+        <img id="tmSigPreview" style="max-height:70px;max-width:220px;object-fit:contain;border:1px solid var(--border2);border-radius:8px;background:#fff;padding:6px" alt="Preview"/>
+        <div style="font-size:10px;color:var(--green2);margin-top:4px;font-weight:700">✓ Image ready</div>
+      </div>
+    </div>
+
+    <!-- Password fields -->
+    <div class="form-group">
+      <label class="form-label">TM Password *</label>
+      <div style="position:relative">
+        <input type="password" class="form-input" id="tmSetupPwd" placeholder="Set a signing password" autocomplete="new-password" style="padding-right:42px!important">
+        <button type="button" onclick="togglePwdVisibility('tmSetupPwd','tmSetupPwdEye')" id="tmSetupPwdEye" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text3);display:flex;align-items:center;line-height:1" title="Show/hide password">
+          <svg id="tmSetupPwdEye_icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div style="font-size:10px;color:var(--text3);margin-top:4px">This password will be used every time you sign a student's bill.</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Confirm Password *</label>
+      <div style="position:relative">
+        <input type="password" class="form-input" id="tmSetupPwdConfirm" placeholder="Re-enter password" style="padding-right:42px!important">
+        <button type="button" onclick="togglePwdVisibility('tmSetupPwdConfirm','tmSetupPwdConfirmEye')" id="tmSetupPwdConfirmEye" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text3);display:flex;align-items:center;line-height:1" title="Show/hide password">
+          <svg id="tmSetupPwdConfirmEye_icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="saveTmSetup()">💾 Save Signature &amp; Password</button>
+    <button class="btn-cancel" onclick="closeTmSetup()">Cancel</button>
+  </div>
+</div>
+
+<!-- ── TM SIGN MODAL (Password entry to sign) ── -->
+<div class="modal-overlay hidden" id="sigModal">
+  <div class="modal" style="max-width:420px">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4 12.5-12.5z"/></svg>
+        TM Sign Bill
+      </div>
+      <button class="modal-close" onclick="closeSigModal()">✕</button>
+    </div>
+
+    <!-- Student info -->
+    <div id="sigStudentInfo" style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:11px 14px;margin-bottom:14px;font-size:13px"></div>
+
+    <!-- TM Sig preview -->
+    <div id="tmSigModalPreview" style="display:none;margin-bottom:14px;padding:12px 14px;background:rgba(16,185,129,0.06);border:1px solid rgba(16,185,129,0.25);border-radius:10px;text-align:center">
+      <div style="font-size:10px;color:var(--text3);text-transform:uppercase;font-weight:700;letter-spacing:.5px;margin-bottom:8px">TM Signature on record</div>
+      <img id="tmSigModalImg" style="max-height:56px;max-width:180px;object-fit:contain;background:#fff;border-radius:6px;padding:6px" alt="TM Sig"/>
+    </div>
+
+    <!-- No signature warning -->
+    <div id="tmNoSigWarn" style="display:none;margin-bottom:14px;padding:11px 14px;background:rgba(239,68,68,0.12);border:1px solid rgba(239,68,68,0.25);border-radius:9px;font-size:12px;color:var(--red2)">
+      ⚠️ No TM signature uploaded yet. <button onclick="closeSigModal();openTmSetup()" style="background:none;border:none;color:var(--neon);font-size:12px;font-weight:800;cursor:pointer;padding:0;margin-left:4px;font-family:inherit">Setup Now →</button>
+    </div>
+
+    <!-- Password input -->
+    <div id="tmPwdSection">
+      <div style="font-size:12px;color:var(--text2);margin-bottom:8px;font-weight:700">🔐 Enter TM Password to approve &amp; sign:</div>
+      <div style="position:relative">
+        <input type="password" class="form-input" id="sigPwdInput" placeholder="Enter signing password…" onkeydown="if(event.key==='Enter')doTmSign()" autocomplete="current-password" style="padding-right:42px!important">
+        <button type="button" onclick="togglePwdVisibility('sigPwdInput','sigPwdEye')" id="sigPwdEye" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text3);display:flex;align-items:center;line-height:1" title="Show/hide password">
+          <svg id="sigPwdEye_icon" xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="sigPwdError" style="display:none;font-size:11px;color:var(--red2);margin-top:5px;font-weight:700">❌ Incorrect password. Try again.</div>
+    </div>
+
+    <button class="btn-submit" style="margin-top:14px" onclick="doTmSign()">✅ Approve &amp; Sign</button>
+    <button class="btn-cancel" onclick="closeSigModal()">Cancel</button>
+    <div style="text-align:center;margin-top:10px">
+      <button onclick="closeSigModal();openTmSetup()" style="background:none;border:none;color:var(--text3);font-size:11px;cursor:pointer;font-family:inherit">⚙️ Change signature / password</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── BILL VIEW MODAL ── -->
+<div class="modal-overlay hidden" id="billModal">
+  <div class="modal" style="max-width:560px;padding:16px">
+    <div class="modal-header" style="margin-bottom:0">
+      <div class="modal-title" style="font-size:17px">📄 Fee Receipt</div>
+      <button class="modal-close" onclick="closeBillModal()">✕</button>
+    </div>
+    <div style="margin-top:14px">
+      <div class="bill-print-wrap" id="billPrintArea"></div>
+    </div>
+    <div class="bill-print-btns">
+      <button class="btn-print-bill" onclick="printBill()">🖨️ Print / Download</button>
+      <button class="btn-close-bill" onclick="closeBillModal()">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ══════════════════════════════════════
+   BILLS TAB — STATE & HELPERS
+══════════════════════════════════════ */
+var _billFilter = 'all';
+var _sigSid  = null;
+var _billSid = null;
+var SIG_KEY  = 'bus_tm_signatures';
+
+function getSigs() {
+  try { return JSON.parse(localStorage.getItem(SIG_KEY)||'{}'); } catch(e){ return {}; }
+}
+function saveSigs(obj) { localStorage.setItem(SIG_KEY, JSON.stringify(obj)); }
+
+function isPassActive(s) {
+  if (!s.feePaid) return false;
+  if (s.periodTo) {
+    try { return new Date(s.periodTo) >= new Date(new Date().toLocaleDateString('en-CA')); } catch(e){ return true; }
+  }
+  return true;
+}
+
+function updateBillStats() {
+  var students = getStudents();
+  var sigs     = getSigs();
+  var active   = students.filter(function(s){ return isPassActive(s) || !!s.active; });
+  var inactive = students.filter(function(s){ return !isPassActive(s) && !s.active; });
+  var paid     = students.filter(function(s){ return !!s.feePaid; });
+  var unpaid   = students.filter(function(s){ return !s.feePaid; });
+  var signed   = students.filter(function(s){ return !!sigs[s.id]; });
+  // st_total and st_paid are removed (merged into ss_total/ss_paid in combined grid)
+  var elTotal = document.getElementById('st_total');
+  if (elTotal) elTotal.textContent = students.length;
+  document.getElementById('st_active').textContent   = active.length;
+  document.getElementById('st_inactive').textContent = inactive.length;
+  var elPaid = document.getElementById('st_paid');
+  if (elPaid) elPaid.textContent = paid.length;
+  document.getElementById('st_unpaid').textContent   = unpaid.length;
+  document.getElementById('st_signed').textContent   = signed.length;
+}
+
+function setBillFilter(btn, val) {
+  _billFilter = val;
+  document.querySelectorAll('[data-bfilter]').forEach(function(b){ b.classList.remove('active','green','red','amber'); });
+  btn.classList.add('active');
+  if (val==='active'||val==='signed'||val==='paid')   btn.classList.add('green');
+  if (val==='inactive'||val==='unsigned') btn.classList.add('red');
+  if (val==='unpaid') btn.classList.add('amber');
+  renderBillCards();
+}
+
+function renderBillCards() {
+  var students = getStudents();
+  var sigs     = getSigs();
+  // Use shared search input (statusSearch), fallback to billSearch
+  var searchEl = document.getElementById('statusSearch') || document.getElementById('billSearch');
+  var search   = (searchEl ? searchEl.value : '').toLowerCase().trim();
+
+  var filtered = students.filter(function(s) {
+    var active = isPassActive(s) || !!s.active;
+    var signed = !!sigs[s.id];
+    if (_billFilter === 'active'   && !active)   return false;
+    if (_billFilter === 'inactive' && active)     return false;
+    if (_billFilter === 'paid'     && !s.feePaid) return false;
+    if (_billFilter === 'unpaid'   && s.feePaid)  return false;
+    if (_billFilter === 'signed'   && !signed)    return false;
+    if (_billFilter === 'unsigned' && signed)      return false;
+    if (search && !((s.name||'').toLowerCase().includes(search) ||
+                    (s.rollNo||'').toLowerCase().includes(search) ||
+                    (s.regNo||'').toLowerCase().includes(search) ||
+                    (s.busNo||'').toLowerCase().includes(search))) return false;
+    return true;
+  });
+
+  var grid = document.getElementById('billCardsGrid');
+  var emptyEl = document.getElementById('combinedEmptyState');
+
+  if (!filtered.length) {
+    grid.innerHTML = '';
+    if (emptyEl) emptyEl.style.display = 'block';
+    updateBillStats();
+    return;
+  }
+  if (emptyEl) emptyEl.style.display = 'none';
+
+  var allFees = getFees();
+
+  grid.innerHTML = filtered.map(function(s) {
+    var active   = isPassActive(s) || !!s.active;
+    var sig      = sigs[s.id];
+    var isPaid   = !!s.feePaid;
+    var isPartial = isPaid && s.feePayType === 'partial';
+    var initials = (s.name||'?').split(' ').map(function(w){ return w[0]; }).join('').toUpperCase().slice(0,2);
+
+    // Lookup suggested fee
+    var _sBus   = (s.busNo||'').toString().trim().toLowerCase();
+    var _sPoint = (s.boardingAt||'').toString().trim().toLowerCase();
+    var sugFeeRec = allFees.find(function(f){
+      return (f.busNo||'').toString().trim().toLowerCase()===_sBus && (f.point||'').toString().trim().toLowerCase()===_sPoint && f.fee>0;
+    }) || allFees.find(function(f){
+      return (f.point||'').toString().trim().toLowerCase()===_sPoint && f.fee>0;
+    });
+    var sugAmt = sugFeeRec ? sugFeeRec.fee : 0;
+
+    // Labels
+    var passLabel = active
+      ? '<span class="status-pill pill-active">✓ Active</span>'
+      : '<span class="status-pill pill-inactive">✗ Inactive</span>';
+    var feeLabel = isPartial
+      ? '<span class="status-pill" style="background:rgba(255,221,0,.15);color:var(--amber2);border:1px solid rgba(255,221,0,.4)">◑ Partial</span>'
+      : isPaid
+        ? '<span class="status-pill pill-paid">✓ Paid</span>'
+        : '<span class="status-pill pill-unpaid">✗ Unpaid</span>';
+    var sigLabel = sig
+      ? '<span class="status-pill pill-signed">✍ Signed</span>'
+      : '<span class="status-pill pill-pending">Unsigned</span>';
+
+    var amtDisplay = s.feeAmount
+      ? '₹'+Number(s.feeAmount).toLocaleString('en-IN')
+      : sugAmt ? '₹'+Number(sugAmt).toLocaleString('en-IN') : '—';
+    var amtColor = isPartial ? 'var(--amber2)' : isPaid ? 'var(--green2)' : 'var(--text3)';
+
+    var sigDate = sig ? '<div style="font-size:10px;color:var(--text3);margin-top:2px">Signed: '+new Date(sig.ts).toLocaleDateString('en-IN')+'</div>' : '';
+
+    // Action buttons (fee + sign + bill)
+    var feeBtn = isPaid
+      ? '<button class="mark-btn" style="background:rgba(34,211,238,0.08);border-color:rgba(34,211,238,0.35);color:var(--neon);font-size:10px" onclick="openQuickFee(\''+s.id+'\')">✏ Edit Fee</button>'
+        + ' <button class="mark-btn mark-unpaid" style="font-size:10px" onclick="markFeeStatus(\''+s.id+'\',false)">✗ Reset</button>'
+      : '<button class="mark-btn mark-paid" style="font-size:10px" onclick="openQuickFee(\''+s.id+'\')">✓ Set Fee</button>';
+    if (isPartial) {
+      feeBtn = '<button class="mark-btn" style="background:rgba(255,221,0,.1);border-color:rgba(255,221,0,.4);color:var(--amber2);font-size:10px" onclick="openQuickFee(\''+s.id+'\')">✏ Edit</button>'
+        + ' <button class="mark-btn mark-unpaid" style="font-size:10px" onclick="markFeeStatus(\''+s.id+'\',false)">✗ Reset</button>';
+    }
+
+    return [
+      '<div class="bill-card">',
+        '<div class="bill-card-header">',
+          s.photo
+            ? '<div class="student-avatar" style="background:transparent;padding:0;overflow:hidden"><img src="'+s.photo+'" alt="'+safeEsc(s.name)+'" style="width:100%;height:100%;object-fit:cover;border-radius:50%"/></div>'
+            : '<div class="student-avatar">'+initials+'</div>',
+          '<div style="flex:1;min-width:0">',
+            '<div class="student-name">'+safeEsc(s.name)+'</div>',
+            '<div class="student-sub">'+safeEsc(s.rollNo||'')+(s.dept?' · '+safeEsc(s.dept):'')+(s.year?' Y'+safeEsc(s.year):'')+'</div>',
+          '</div>',
+          sigLabel,
+        '</div>',
+        '<div class="bill-card-body">',
+          '<div class="bill-row"><span class="bill-lbl">Bus / Stop</span><span class="bill-val neon">'+safeEsc(s.busNo||'—')+(s.boardingAt?' · '+safeEsc(s.boardingAt):'')+'</span></div>',
+          '<div class="bill-row"><span class="bill-lbl">Pass Period</span><span class="bill-val">'+safeEsc((s.periodFrom||'—')+' → '+(s.periodTo||'—'))+'</span></div>',
+          '<div class="bill-divider"></div>',
+          '<div class="bill-row"><span class="bill-lbl">Pass Status</span>'+passLabel+'</div>',
+          '<div class="bill-row"><span class="bill-lbl">Fee Status</span>'+feeLabel+'</div>',
+          '<div class="bill-row"><span class="bill-lbl">Amount</span>',
+            '<span class="bill-val" style="color:'+amtColor+';font-size:15px;font-weight:800" onclick="openQuickFee(\''+s.id+'\')" style="cursor:pointer">'+amtDisplay+'</span>',
+          '</div>',
+          (isPartial && s.feeBalance>0 ? '<div class="bill-row"><span class="bill-lbl">Balance Due</span><span class="bill-val" style="color:#f87171">₹'+Number(s.feeBalance).toLocaleString('en-IN')+'</span></div>' : ''),
+          (s.feeReceiptNo ? '<div class="bill-row"><span class="bill-lbl">Receipt #</span><span class="bill-val" style="color:var(--neon2);font-size:11px">'+safeEsc(s.feeReceiptNo)+'</span></div>' : ''),
+          (s.feePaidDate  ? '<div class="bill-row"><span class="bill-lbl">Paid Date</span><span class="bill-val" style="font-size:11px">'+safeEsc(s.feePaidDate)+'</span></div>' : ''),
+          sigDate,
+        '</div>',
+        '<div class="bill-card-footer" style="flex-wrap:wrap;gap:6px">',
+          feeBtn,
+          (!window._MBP_FEE_HIDE_SIGN_BTN ? '<button class="btn-sign" onclick="openSigModal(\''+s.id+'\')">'+(sig ? '✎ Re-sign' : '✍ TM Sign')+'</button>' : ''),
+          (!window._MBP_FEE_HIDE_VIEW_BILL ? '<button class="btn-view-bill" onclick="openBillModal(\''+s.id+'\')">🧾 Bill</button>' : ''),
+        '</div>',
+      '</div>'
+    ].join('');
+  }).join('');
+
+  updateBillStats();
+}
+
+/* ══════════════════════════════════════
+   TM SETUP — Signature Upload + Password
+══════════════════════════════════════ */
+var TM_SIG_KEY  = 'bus_tm_sig_image';
+var TM_PWD_KEY  = 'bus_tm_password';
+var _tmSigData  = null; // holds newly selected image dataURL
+
+function openTmSetup() {
+  _tmSigData = null;
+  document.getElementById('tmSigPreviewWrap').style.display = 'none';
+  document.getElementById('tmSetupPwd').value = '';
+  document.getElementById('tmSetupPwdConfirm').value = '';
+  document.getElementById('tmSigFileInput').value = '';
+  clearTmDraw();
+
+  var existing = localStorage.getItem(TM_SIG_KEY);
+  var wrap = document.getElementById('tmCurrentSigWrap');
+  if (existing) {
+    document.getElementById('tmCurrentSigImg').src = existing;
+    wrap.style.display = 'block';
+  } else {
+    wrap.style.display = 'none';
+  }
+  document.getElementById('tmSetupModal').classList.remove('hidden');
+  setTimeout(initTmDrawCanvas, 100);
+}
+
+function switchTmTab(tab) {
+  var isUpload = tab === 'upload';
+  var pd = document.getElementById('tmPanelDraw');
+  var pu = document.getElementById('tmPanelUpload');
+  if (pd) pd.style.display = isUpload ? 'none' : 'block';
+  if (pu) pu.style.display = isUpload ? 'block' : 'none';
+  if (!isUpload) initTmDrawCanvas();
+}
+
+var _tmDrawCanvas, _tmDrawCtx, _tmDrawing = false, _tmHasDraw = false;
+function initTmDrawCanvas() {
+  _tmDrawCanvas = document.getElementById('tmDrawCanvas');
+  _tmDrawCtx    = _tmDrawCanvas.getContext('2d');
+  var rect = _tmDrawCanvas.getBoundingClientRect();
+  _tmDrawCanvas.width  = rect.width  || 400;
+  _tmDrawCanvas.height = rect.height || 160;
+  _tmDrawCtx.strokeStyle = '#1a1a2e';
+  _tmDrawCtx.lineWidth   = 2.5;
+  _tmDrawCtx.lineCap     = 'round';
+  _tmDrawCtx.lineJoin    = 'round';
+  _tmDrawCanvas.onpointerdown = function(e) {
+    _tmDrawing = true; _tmHasDraw = true;
+    document.getElementById('tmDrawHint').style.display = 'none';
+    _tmDrawCtx.beginPath();
+    var r = _tmDrawCanvas.getBoundingClientRect();
+    _tmDrawCtx.moveTo((e.clientX-r.left)*(_tmDrawCanvas.width/r.width),(e.clientY-r.top)*(_tmDrawCanvas.height/r.height));
+    e.preventDefault();
+  };
+  _tmDrawCanvas.onpointermove = function(e) {
+    if (!_tmDrawing) return;
+    var r = _tmDrawCanvas.getBoundingClientRect();
+    _tmDrawCtx.lineTo((e.clientX-r.left)*(_tmDrawCanvas.width/r.width),(e.clientY-r.top)*(_tmDrawCanvas.height/r.height));
+    _tmDrawCtx.stroke();
+    e.preventDefault();
+  };
+  _tmDrawCanvas.onpointerup = _tmDrawCanvas.onpointerleave = function(){ _tmDrawing = false; };
+}
+function clearTmDraw() {
+  _tmHasDraw = false;
+  if (_tmDrawCtx && _tmDrawCanvas) {
+    _tmDrawCtx.clearRect(0,0,_tmDrawCanvas.width,_tmDrawCanvas.height);
+  }
+  var hint = document.getElementById('tmDrawHint');
+  if (hint) hint.style.display = 'flex';
+}
+
+function closeTmSetup() {
+  document.getElementById('tmSetupModal').classList.add('hidden');
+}
+
+function onTmSigFileChange(e) {
+  var file = e.target.files && e.target.files[0];
+  if (!file) return;
+  var reader = new FileReader();
+  reader.onload = function(ev) {
+    _tmSigData = ev.target.result;
+    document.getElementById('tmSigPreview').src = _tmSigData;
+    document.getElementById('tmSigPreviewWrap').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveTmSetup() {
+  var pwd     = document.getElementById('tmSetupPwd').value;
+  var confirm = document.getElementById('tmSetupPwdConfirm').value;
+
+  // Upload takes priority; fallback to drawn
+  if (!_tmSigData && _tmHasDraw && _tmDrawCanvas) {
+    _tmSigData = _tmDrawCanvas.toDataURL('image/png');
+  }
+
+  var hasSig = _tmSigData || localStorage.getItem(TM_SIG_KEY);
+
+  if (!hasSig)         { showToast('⚠️ Please draw or upload a signature','error'); return; }
+  if (!pwd)            { showToast('⚠️ Please set a password','error'); return; }
+  if (pwd !== confirm) { showToast('⚠️ Passwords do not match','error'); return; }
+  if (pwd.length < 4)  { showToast('⚠️ Password must be at least 4 characters','error'); return; }
+
+  if (_tmSigData) localStorage.setItem(TM_SIG_KEY, _tmSigData);
+  localStorage.setItem(TM_PWD_KEY, btoa(unescape(encodeURIComponent(pwd))));
+  closeTmSetup();
+  showToast('✅ TM Signature & Password saved!', 'success');
+}
+
+/* ══════════════════════════════════════
+   SIGN MODAL — Password-based
+══════════════════════════════════════ */
+function openSigModal(sid) {
+  _sigSid = sid;
+  var s = getStudents().find(function(x){ return x.id===sid; });
+  if (!s) return;
+
+  document.getElementById('sigStudentInfo').innerHTML = [
+    '<div style="font-weight:800;color:#fff;font-size:14px">',safeEsc(s.name),'</div>',
+    '<div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--text2)">',
+      '<span>🎓 ',safeEsc(s.rollNo||''),'</span>',
+      '<span>🚌 Bus ',safeEsc(s.busNo||'—'),'</span>',
+      '<span>📍 ',safeEsc(s.boardingAt||'—'),'</span>',
+      s.feeAmount ? '<span style="color:#34d399;font-weight:800">₹'+Number(s.feeAmount).toLocaleString('en-IN')+'</span>' : '',
+    '</div>'
+  ].join('');
+
+  // Reset error + input
+  document.getElementById('sigPwdInput').value = '';
+  document.getElementById('sigPwdError').style.display = 'none';
+
+  // Check if TM signature exists
+  var tmSig = localStorage.getItem(TM_SIG_KEY);
+  var tmPwd = localStorage.getItem(TM_PWD_KEY);
+
+  if (tmSig) {
+    document.getElementById('tmSigModalImg').src = tmSig;
+    document.getElementById('tmSigModalPreview').style.display = 'block';
+    document.getElementById('tmNoSigWarn').style.display = 'none';
+    document.getElementById('tmPwdSection').style.display = 'block';
+  } else {
+    document.getElementById('tmSigModalPreview').style.display = 'none';
+    document.getElementById('tmNoSigWarn').style.display = 'block';
+    document.getElementById('tmPwdSection').style.display = tmPwd ? 'block' : 'none';
+  }
+
+  var sm = document.getElementById('sigModal');
+  sm.classList.remove('hidden');
+  sm.style.display = 'flex';
+  setTimeout(function(){ document.getElementById('sigPwdInput').focus(); }, 200);
+}
+
+function closeSigModal() {
+  _sigSid = null;
+  var sm = document.getElementById('sigModal');
+  sm.classList.add('hidden');
+  sm.style.display = 'none';
+}
+
+function doTmSign() {
+  if (!_sigSid) return;
+
+  var inputPwd = document.getElementById('sigPwdInput').value;
+  var savedHash = localStorage.getItem(TM_PWD_KEY);
+  var tmSig    = localStorage.getItem(TM_SIG_KEY);
+
+  if (!savedHash) {
+    showToast('⚠️ No TM password set. Please do TM Setup first.','error');
+    return;
+  }
+  if (!tmSig) {
+    showToast('⚠️ No signature uploaded. Please do TM Setup first.','error');
+    return;
+  }
+
+  var inputHash = btoa(unescape(encodeURIComponent(inputPwd)));
+  if (inputHash !== savedHash) {
+    document.getElementById('sigPwdError').style.display = 'block';
+    document.getElementById('sigPwdInput').value = '';
+    document.getElementById('sigPwdInput').focus();
+    return;
+  }
+
+  // Password correct — apply TM signature
+  var sigs = getSigs();
+  sigs[_sigSid] = { dataUrl: tmSig, ts: Date.now(), name: 'Transport Manager' };
+  saveSigs(sigs);
+
+  var students = getStudents();
+  var idx = students.findIndex(function(s){ return s.id===_sigSid; });
+  if (idx !== -1) {
+    students[idx].active  = true;
+    students[idx].feePaid = true;
+    if (!students[idx].feePaidDate) students[idx].feePaidDate = new Date().toISOString().slice(0,10);
+    saveStudents(students);
+  }
+
+  closeSigModal();
+  renderBillCards();
+  showToast('✅ TM Signed — Student marked Active & Paid', 'success');
+}
+
+/* ── Bill View Modal ── */
+function openBillModal(sid) {
+  _billSid = sid;
+  var s    = getStudents().find(function(x){ return x.id===sid; });
+  if (!s) return;
+  var sigs  = getSigs();
+  var sig   = sigs[sid];
+  var active= isPassActive(s) || !!s.active;
+  var receiptNo = s.feeReceiptNo || ('MBPS-'+(s.rollNo||sid).toUpperCase().replace(/\s/g,'')+'-'+new Date().getFullYear());
+  var today = new Date().toLocaleDateString('en-IN',{day:'2-digit',month:'long',year:'numeric'});
+  var sigSection = sig ? '<img src="'+sig.dataUrl+'" style="max-height:54px;max-width:140px;object-fit:contain" alt="TM Signature">' : '<div class="sig-not-signed">Not yet signed</div>';
+  var sigDate    = sig ? new Date(sig.ts).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : '';
+  // FEES PAID stamp — shown ONLY when TM has signed
+  var feesPaidStamp = sig ? [
+    '<div style="text-align:right;margin-bottom:8px">',
+      '<div style="display:inline-block;border:3px solid #16a34a;border-radius:10px;padding:6px 18px;transform:rotate(-4deg);',
+        'color:#16a34a;font-family:Georgia,serif;font-size:22px;font-weight:900;letter-spacing:2px;',
+        'text-transform:uppercase;line-height:1.15;opacity:0.85;box-shadow:0 0 0 1px rgba(22,163,74,0.15)">',
+        'FEES PAID',
+        '<div style="font-size:10px;font-weight:700;letter-spacing:1px;margin-top:2px;color:#15803d">',
+          safeEsc(s.feePaidDate ? new Date(s.feePaidDate).toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'}) : today),
+        '</div>',
+      '</div>',
+    '</div>'
+  ].join('') : '';
+
+  // ── Build QR Data (short keys = smaller QR = clearer scan) ──
+  var qrData = JSON.stringify({
+    n: s.name || '',
+    r: s.rollNo || '',
+    rn: s.regNo || '',
+    d: s.dept || '',
+    y: s.year || '',
+    b: s.busNo || '',
+    bp: s.boardingAt || '',
+    fa: s.feeAmount || '',
+    fp: s.feePaid ? 1 : 0,
+    fd: s.feePaidDate || '',
+    rc: receiptNo,
+    ps: active ? 1 : 0
+  });
+
+  document.getElementById('billPrintArea').innerHTML = [
+    '<div class="bill-print-header">',
+      '<div class="bill-institution">Mahendra Engineering College</div>',
+      '<div class="bill-subtitle">Transport Department — Bus Pass Fee Receipt</div>',
+      '<div class="bill-receipt-no">Receipt # ', safeEsc(receiptNo), '</div>',
+    '</div>',
+    /* Student photo + name row */
+    s.photo ? [
+      '<div style="display:flex;align-items:center;gap:14px;padding:12px 0 14px;border-bottom:1px solid #e2e8f0;margin-bottom:14px">',
+        '<img src="'+s.photo+'" style="width:64px;height:64px;border-radius:10px;object-fit:cover;border:2px solid #e2e8f0;flex-shrink:0" alt="'+safeEsc(s.name)+'"/>',
+        '<div>',
+          '<div style="font-size:15px;font-weight:800;color:#0f172a">'+safeEsc(s.name)+'</div>',
+          '<div style="font-size:11px;color:#64748b;margin-top:2px">'+safeEsc([s.rollNo,s.dept,s.year?'Year '+s.year:''].filter(Boolean).join(' · '))+'</div>',
+        '</div>',
+      '</div>'
+    ].join('') : '',
+    '<div class="bill-section"><div class="bill-section-title">Student Details</div>',
+      '<div class="bill-info-grid">',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Full Name</div><div class="bill-info-val">',safeEsc(s.name),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Roll Number</div><div class="bill-info-val">',safeEsc(s.rollNo||'—'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Register No</div><div class="bill-info-val">',safeEsc(s.regNo||'—'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Department</div><div class="bill-info-val">',safeEsc((s.dept||'—')+(s.year?' · Year '+s.year:'')),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">College</div><div class="bill-info-val">',safeEsc(s.college||'—'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Phone</div><div class="bill-info-val">',safeEsc(s.phone||'—'),'</div></div>',
+      '</div>',
+    '</div>',
+    '<div class="bill-section"><div class="bill-section-title">Bus Pass Details</div>',
+      '<div class="bill-info-grid">',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Bus Number</div><div class="bill-info-val">',safeEsc(s.busNo||'—'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Boarding Point</div><div class="bill-info-val">',safeEsc(s.boardingAt||'—'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Pass Type</div><div class="bill-info-val">',safeEsc(s.passType||'Semester'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Valid From</div><div class="bill-info-val">',safeEsc(s.periodFrom||'—'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Valid To</div><div class="bill-info-val">',safeEsc(s.periodTo||'—'),'</div></div>',
+        '<div class="bill-info-row"><div class="bill-info-lbl">Gender</div><div class="bill-info-val">',safeEsc(s.gender||'—'),'</div></div>',
+      '</div>',
+    '</div>',
+    '<div class="bill-amount-box">',
+      '<div class="bill-amount-lbl">Total Fee Amount</div>',
+      '<div class="bill-amount-val">',s.feeAmount ? '₹'+Number(s.feeAmount).toLocaleString('en-IN') : '—','</div>',
+    '</div>',
+    '<div class="bill-status-row">',
+      '<div>',
+        '<div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:800;letter-spacing:.5px;margin-bottom:4px">Pass Status</div>',
+        active ? '<span class="bill-status-badge bs-active">✓ Active Pass</span>' : '<span class="bill-status-badge bs-inactive">✗ Inactive</span>',
+      '</div>',
+      '<div>',
+        '<div style="font-size:10px;color:#64748b;text-transform:uppercase;font-weight:800;letter-spacing:.5px;margin-bottom:4px">Fee Status</div>',
+        s.feePaid ? '<span class="bill-status-badge bs-paid">✓ Paid · '+safeEsc(s.feePaidDate||today)+'</span>' : '<span class="bill-status-badge bs-unpaid">⚠ Pending</span>',
+      '</div>',
+    '</div>',
+    '<div class="bill-qr-section">',
+      '<div style="text-align:center;width:100%">',
+        '<div style="font-size:9px;font-weight:800;color:#94a3b8;letter-spacing:.8px;text-transform:uppercase;margin-bottom:8px">Receipt Barcode — Scan to Verify</div>',
+        '<div style="background:#fff;border-radius:10px;padding:12px 16px;display:inline-block;border:2px solid #e2e8f0">',
+          '<svg id="billBarcode" data-val="',safeEsc(receiptNo.replace(/[^A-Z0-9\-]/gi,'').toUpperCase()||('MBPS'+(s.rollNo||'').replace(/[^A-Z0-9]/gi,'').toUpperCase())),'" style="display:block;margin:0 auto;max-width:100%"></svg>',
+        '</div>',
+        '<div style="font-size:10px;color:#475569;margin-top:6px;font-weight:800;letter-spacing:.5px">',safeEsc(receiptNo),'</div>',
+        '<div style="font-size:10px;color:#94a3b8;margin-top:2px">',safeEsc(s.name),' · ',safeEsc(s.rollNo||''),'</div>',
+        '<button id="downloadBarcodeBtn" onclick="downloadBarcode()" style="margin-top:10px;padding:8px 20px;border-radius:8px;border:none;background:linear-gradient(135deg,#10b981,#0ea5e9);color:#fff;font-size:12px;font-weight:800;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px">',
+          '⬇ Download Barcode',
+        '</button>',
+      '</div>',
+    '</div>',
+    feesPaidStamp,
+    '<div class="bill-sig-section">',
+      '<div class="sig-slot">',
+        '<div class="sig-img-wrap">',sigSection,'</div>',
+        '<div class="sig-line"></div>',
+        '<div class="sig-label">Transport Manager</div>',
+        sig ? '<div style="font-size:10px;color:#64748b;margin-top:2px">Signed on '+sigDate+'</div>' : '',
+      '</div>',
+      '<div class="sig-slot">',
+        '<div class="sig-img-wrap"><div class="sig-not-signed">Student Signature</div></div>',
+        '<div class="sig-line"></div>',
+        '<div class="sig-label">Student</div>',
+      '</div>',
+    '</div>',
+    '<div class="bill-watermark">Generated by Mahendra Bus Pass System · ',today,'</div>'
+  ].join('');
+
+  // ── Show modal first, then generate QR + Barcode ──
+  var bm = document.getElementById('billModal');
+  bm.classList.remove('hidden');
+  bm.style.display = 'flex';
+
+  // ── Sync fee data back to bus_students localStorage ──
+  (function syncFeeToStudents() {
+    try {
+      var key = 'bus_students';
+      var all = JSON.parse(localStorage.getItem(key) || '[]');
+      var idx = all.findIndex(function(x){ return x.id === sid; });
+      if (idx < 0) return;
+      // Update fee fields from current student object s
+      all[idx].feePaid     = s.feePaid;
+      all[idx].feeAmount   = s.feeAmount   || all[idx].feeAmount   || '';
+      all[idx].feePaidDate = s.feePaidDate || all[idx].feePaidDate || '';
+      all[idx].feeReceiptNo= s.feeReceiptNo|| all[idx].feeReceiptNo|| '';
+      all[idx].active      = s.feePaid ? true : all[idx].active;
+      all[idx].passStatus  = s.feePaid ? 1 : 0;
+      localStorage.setItem(key, JSON.stringify(all));
+    } catch(e) {}
+  })();
+
+  setTimeout(function() {
+    // ── Generate Barcode ── with retry
+    function renderBarcode(attempts) {
+      var svg = document.getElementById('billBarcode');
+      if (!svg) { if (attempts > 0) setTimeout(function(){ renderBarcode(attempts-1); }, 100); return; }
+      var barcodeVal = (svg.getAttribute('data-val') || receiptNo).replace(/[^A-Z0-9\-]/gi,'').toUpperCase();
+      if (!barcodeVal) barcodeVal = 'MBPS' + (s.rollNo || s.id || '000').replace(/[^A-Z0-9]/gi,'').toUpperCase();
+      if (typeof JsBarcode === 'undefined') {
+        svg.innerHTML = '<text x="10" y="20" font-size="11" fill="#94a3b8">JsBarcode not loaded</text>';
+        return;
+      }
+      try {
+        JsBarcode(svg, barcodeVal, {
+          format: 'CODE128',
+          width: 2.5,
+          height: 70,
+          displayValue: true,
+          fontSize: 13,
+          fontOptions: 'bold',
+          textMargin: 5,
+          margin: 10,
+          background: '#ffffff',
+          lineColor: '#000000'
+        });
+      } catch(e) {
+        svg.innerHTML = '<text x="10" y="20" font-size="11" fill="#ef4444">Barcode Error: ' + e.message + '</text>';
+      }
+    }
+    renderBarcode(5);
+  }, 200);
+}
+
+function downloadBarcode() {
+  var svg = document.getElementById('billBarcode');
+  if (!svg) return;
+  // Serialize SVG → Canvas → PNG download
+  var svgData = new XMLSerializer().serializeToString(svg);
+  var canvas = document.createElement('canvas');
+  var svgRect = svg.getBoundingClientRect();
+  canvas.width  = svg.width  && svg.width.baseVal  ? svg.width.baseVal.value  : (svgRect.width  || 400);
+  canvas.height = svg.height && svg.height.baseVal ? svg.height.baseVal.value : (svgRect.height || 120);
+  var ctx = canvas.getContext('2d');
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  var img = new Image();
+  var blob = new Blob([svgData], {type: 'image/svg+xml;charset=utf-8'});
+  var url  = URL.createObjectURL(blob);
+  img.onload = function() {
+    ctx.drawImage(img, 0, 0);
+    URL.revokeObjectURL(url);
+    var s = getStudents().find(function(x){ return x.id === _billSid; });
+    var name = s ? (s.rollNo || s.name || 'barcode').replace(/\s+/g,'_') : 'barcode';
+    var a = document.createElement('a');
+    a.download = 'barcode_' + name + '.png';
+    a.href = canvas.toDataURL('image/png');
+    a.click();
+    showToast('✅ Barcode downloaded!', 'success');
+  };
+  img.onerror = function() {
+    URL.revokeObjectURL(url);
+    // fallback: download as SVG
+    var a = document.createElement('a');
+    a.download = 'barcode.svg';
+    a.href = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svgData);
+    a.click();
+  };
+  img.src = url;
+}
+
+function closeBillModal() {
+  _billSid = null;
+  var bm = document.getElementById('billModal');
+  bm.classList.add('hidden');
+  bm.style.display = 'none';
+  // Stay on current tab and re-render
+  try { renderStatusTable(); } catch(e) {}
+  try { renderBillCards(); } catch(e) {}
+}
+
+function printBill() {
+  var content = document.getElementById('billPrintArea').innerHTML;
+  var css = [
+    'body{font-family:"Space Grotesk",sans-serif;background:#fff;margin:0;padding:20px}',
+    '.bill-print-wrap{max-width:560px;margin:0 auto;padding:28px;border:1px solid #e2e8f0;border-radius:12px}',
+    '.bill-print-header{text-align:center;border-bottom:2px solid #e2e8f0;padding-bottom:14px;margin-bottom:18px}',
+    '.bill-institution{font-size:18px;font-weight:800;color:#0f0f18;letter-spacing:.5px}',
+    '.bill-subtitle{font-size:11px;color:#64748b;margin-top:2px}',
+    '.bill-receipt-no{display:inline-block;background:#f1f5f9;border:1px solid #e2e8f0;border-radius:6px;padding:4px 12px;font-size:11px;font-weight:800;color:#475569;margin-top:8px;letter-spacing:.5px}',
+    '.bill-section{margin-bottom:14px}',
+    '.bill-section-title{font-size:10px;font-weight:800;color:#94a3b8;letter-spacing:1px;text-transform:uppercase;margin-bottom:8px}',
+    '.bill-info-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px}',
+    '.bill-info-row{font-size:12px}',
+    '.bill-info-lbl{color:#64748b;font-size:11px}',
+    '.bill-info-val{font-weight:700;color:#1e1e2e}',
+    '.bill-amount-box{background:linear-gradient(135deg,#0ea5e9,#0284c7);border-radius:10px;padding:14px 18px;text-align:center;color:#fff;margin:16px 0}',
+    '.bill-amount-lbl{font-size:11px;opacity:.85;letter-spacing:.5px;text-transform:uppercase}',
+    '.bill-amount-val{font-size:32px;font-weight:800;font-family:"Rajdhani",sans-serif;letter-spacing:1px;line-height:1.1;margin-top:2px}',
+    '.bill-status-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px}',
+    '.bill-status-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 14px;border-radius:20px;font-size:11px;font-weight:800;letter-spacing:.5px}',
+    '.bs-active{background:#dcfce7;color:#166534;border:1px solid #86efac}',
+    '.bs-inactive{background:#fee2e2;color:#991b1b;border:1px solid #fca5a5}',
+    '.bs-paid{background:#dcfce7;color:#166534;border:1px solid #86efac}',
+    '.bs-unpaid{background:#fef3c7;color:#92400e;border:1px solid #fde68a}',
+    '.bill-sig-section{margin-top:16px;padding-top:14px;border-top:1px solid #e2e8f0;display:flex;align-items:flex-end;gap:20px;flex-wrap:wrap}',
+    '.sig-slot{flex:1;min-width:160px;text-align:center}',
+    '.sig-line{height:1px;background:#cbd5e1;margin-bottom:4px}',
+    '.sig-label{font-size:10px;color:#64748b;font-weight:700;letter-spacing:.5px;text-transform:uppercase}',
+    '.sig-img-wrap{height:60px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:4px}',
+    '.sig-img-wrap img{max-height:56px;max-width:100%;object-fit:contain}',
+    '.sig-not-signed{font-size:11px;color:#94a3b8;font-style:italic;margin-bottom:4px}',
+    '.bill-watermark{text-align:center;margin-top:14px;font-size:10px;color:#94a3b8}',
+    '.fees-paid-stamp{display:inline-block;border:3px solid #16a34a;border-radius:10px;padding:6px 18px;transform:rotate(-4deg);color:#16a34a;font-family:Georgia,serif;font-size:22px;font-weight:900;letter-spacing:2px;text-transform:uppercase;line-height:1.15;opacity:0.85}',
+    '.bill-qr-section{margin:14px 0;padding:14px 16px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;text-align:center}',
+    '.bill-qr-section svg{max-width:100%;height:auto}'
+  ].join('');
+
+  var iframe = document.createElement('iframe');
+  iframe.style.cssText = 'position:fixed;top:-9999px;left:-9999px;width:640px;height:800px;border:none';
+  document.body.appendChild(iframe);
+
+  var doc = iframe.contentDocument || iframe.contentWindow.document;
+  doc.open();
+  doc.write('<!DOCTYPE html><html><head><title>Fee Bill</title>');
+  doc.write('<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Rajdhani:wght@500;600;700&display=swap">');
+  doc.write('<style id="bs">');
+  doc.write(css);
+  doc.write('<'+'/'+'style>');
+  doc.write('<'+'/'+'head><body>');
+  doc.write('<div class="bill-print-wrap">');
+  doc.write(content);
+  doc.write('<'+'/'+'div><'+'/'+'body><'+'/'+'html>');
+  doc.close();
+
+  // Render barcode then print
+  setTimeout(function() {
+    try {
+      var svg = doc.getElementById('billBarcode');
+      if (svg && window.JsBarcode) {
+        var val = svg.getAttribute('data-val');
+        if (val) window.JsBarcode(svg, val, {format:'CODE128',width:2.5,height:70,displayValue:true,fontSize:13,fontOptions:'bold',textMargin:5,margin:10,background:'#ffffff',lineColor:'#000000'});
+      }
+    } catch(e) {}
+    setTimeout(function() {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(function(){ document.body.removeChild(iframe); }, 2000);
+    }, 400);
+  }, 300);
+}
+
+function exportBillCsv() {
+  var students = getStudents();
+  var sigs     = getSigs();
+  var rows = [['Name','Roll No','Reg No','College','Dept','Year','Bus No','Boarding At','Pass Status','Fee Status','Amount Paid','Receipt No','Paid Date','TM Signed','Sign Date']];
+  students.forEach(function(s) {
+    var sig = sigs[s.id];
+    rows.push([
+      s.name||'',s.rollNo||'',s.regNo||'',s.college||'',s.dept||'',s.year||'',
+      s.busNo||'',s.boardingAt||'',
+      (isPassActive(s)||!!s.active)?'Active':'Inactive',
+      s.feePaid?'Paid':'Unpaid',
+      s.feeAmount||'',s.feeReceiptNo||'',s.feePaidDate||'',
+      sig?'Yes':'No',
+      sig?new Date(sig.ts).toLocaleDateString('en-IN'):''
+    ]);
+  });
+  var csv = rows.map(function(r){ return r.map(function(c){ return '"'+String(c).replace(/"/g,'""')+'"'; }).join(','); }).join('\n');
+  var a = document.createElement('a');
+  a.href = 'data:text/csv;charset=utf-8,'+encodeURIComponent(csv);
+  a.download = 'fee_bills_'+new Date().toISOString().slice(0,10)+'.csv';
+  a.click();
+  showToast('✅ CSV exported','success');
+}
+</script>
+
+
+<script>
+// ── FOOTER SYNC → parent app.html ────────────────────
+(function() {
+  function sendFooterStatus() {
+    var url = '';
+    try {
+      url = (window.BUS_HELPERS && window.BUS_HELPERS.getSheetUrl)
+        ? window.BUS_HELPERS.getSheetUrl()
+        : (localStorage.getItem('bus_sheet_url') || '');
+    } catch(e) {}
+    var connected = !!(url && url.trim());
+    try { window.parent.postMessage({ type: 'footerUpdate', connected: connected }, '*'); } catch(e) {}
+  }
+  // Send on load
+  sendFooterStatus();
+  // Send every 5s (sheet URL may change)
+  setInterval(sendFooterStatus, 5000);
+  // Listen if parent asks
+  window.addEventListener('message', function(e) {
+    if (e.data && e.data.type === 'requestFooterStatus') sendFooterStatus();
+  });
+  // Listen for BUS_SYNC changes (sheet URL saved)
+  if (window.BUS_SYNC && window.BUS_SYNC.onchange) {
+    window.BUS_SYNC.onchange(function(key) {
+      if (key === 'sheetUrl' || key === 'students') sendFooterStatus();
+    });
+  }
+})();
+</script>
+
+<!-- ══ INLINE FEE + QUICK FEE STYLES ══ -->
+
+
+<!-- ══ AUTO GENERATE FEES MODAL ══ -->
+<div class="modal-overlay hidden" id="autoGenModal">
+  <div class="modal" style="max-width:500px">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        Auto Generate Fee Bills
+      </div>
+      <button class="modal-close" onclick="closeAutoGenModal()">✕</button>
+    </div>
+
+    <!-- Info box -->
+    <div style="background:rgba(124,58,237,0.1);border:1px solid rgba(124,58,237,0.3);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:12px;color:var(--text2);line-height:1.6">
+      <b style="color:#a78bfa">⚡ Smart Auto-Fill:</b> Each student's <b style="color:var(--neon)">Bus No + Boarding Point</b> → matches with Boarding Point Fees table and automatically assigns fee amount.<br>
+      <span style="color:var(--text3);font-size:11px;margin-top:4px;display:block">✓ Already paid students will be skipped &nbsp;|&nbsp; ✓ Students without fee match will be reported</span>
+    </div>
+
+    <!-- Preview area -->
+    <div id="agPreview" style="max-height:300px;overflow-y:auto;margin-bottom:16px"></div>
+
+    <!-- Options -->
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:12px 14px;margin-bottom:14px">
+      <div style="font-size:11px;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;font-weight:700;margin-bottom:10px">Options</div>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer;margin-bottom:8px">
+        <input type="checkbox" id="ag_skip_paid" checked style="width:14px;height:14px;accent-color:var(--neon)">
+        Skip already paid students
+      </label>
+      <label style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text);cursor:pointer">
+        <input type="checkbox" id="ag_auto_receipt" checked style="width:14px;height:14px;accent-color:var(--neon)">
+        Auto-generate receipt number (AG-<i>rollno</i>-<i>date</i>)
+      </label>
+    </div>
+
+    <div id="agSummaryBox" style="display:none;background:rgba(0,255,119,0.07);border:1px solid rgba(0,255,119,0.25);border-radius:10px;padding:12px 14px;margin-bottom:14px;font-size:12px"></div>
+
+    <div style="display:flex;gap:8px">
+      <button class="btn-submit" id="agRunBtn" onclick="runAutoGenerate()" style="flex:2">⚡ Generate Now</button>
+      <button class="btn-cancel" onclick="closeAutoGenModal()" style="flex:1;margin-top:0">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// AUTO GENERATE FEES
+// ═══════════════════════════════════════════════════
+var _agMatches   = [];
+var _agNoMatch   = [];
+var _agAlreadyPd = [];
+
+function openAutoGenModal() {
+  _agMatches   = [];
+  _agNoMatch   = [];
+  _agAlreadyPd = [];
+
+  var students  = getStudents();
+  var fees      = getFees();
+  var skipPaid  = document.getElementById('ag_skip_paid').checked;
+
+  students.forEach(function(s) {
+    var isPaid = !!s.feePaid;
+    if (isPaid) { _agAlreadyPd.push(s); return; }
+
+    // Match: same busNo AND same boardingAt (stop) — case-insensitive, trim-safe
+    var sBus   = (s.busNo      || '').toString().trim().toLowerCase();
+    var sPoint = (s.boardingAt || '').toString().trim().toLowerCase();
+    var match = fees.find(function(f) {
+      var fBus   = (f.busNo || '').toString().trim().toLowerCase();
+      var fPoint = (f.point || '').toString().trim().toLowerCase();
+      return fBus === sBus && fPoint === sPoint && f.fee > 0;
+    });
+    // Fallback: match by boarding point only
+    if (!match) {
+      match = fees.find(function(f) {
+        var fPoint = (f.point || '').toString().trim().toLowerCase();
+        return fPoint === sPoint && f.fee > 0;
+      });
+    }
+
+    if (match) {
+      _agMatches.push({ student: s, fee: match });
+    } else {
+      _agNoMatch.push(s);
+    }
+  });
+
+  renderAgPreview();
+  document.getElementById('autoGenModal').classList.remove('hidden');
+}
+
+function renderAgPreview() {
+  var html = '';
+
+  if (_agMatches.length) {
+    html += '<div style="font-size:11px;color:var(--green2);font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px">✅ Fee Match Found — ' + _agMatches.length + ' students</div>';
+    _agMatches.forEach(function(m) {
+      html += '<div style="display:flex;align-items:center;gap:10px;padding:8px 10px;background:var(--surface);border:1px solid rgba(16,185,129,0.25);border-radius:9px;margin-bottom:6px">'
+        + '<div style="flex:1;min-width:0">'
+        + '<div style="font-size:12px;font-weight:700;color:#fff">' + safeEsc(m.student.name) + '</div>'
+        + '<div style="font-size:10px;color:var(--text3);margin-top:2px">' + safeEsc(m.student.rollNo||'') + ' · 🚌 ' + safeEsc(m.student.busNo||'') + ' · 📍 ' + safeEsc(m.student.boardingAt||'') + '</div>'
+        + '</div>'
+        + '<div style="font-family:var(--font-head);font-size:15px;font-weight:800;color:var(--green2);flex-shrink:0">₹' + Number(m.fee.fee).toLocaleString('en-IN') + '</div>'
+        + '</div>';
+    });
+  }
+
+  if (_agNoMatch.length) {
+    html += '<div style="font-size:11px;color:var(--amber2);font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:8px;margin-top:12px">⚠️ No Fee Match — ' + _agNoMatch.length + ' students (skipped)</div>';
+    _agNoMatch.forEach(function(s) {
+      html += '<div style="display:flex;align-items:center;gap:8px;padding:7px 10px;background:rgba(245,158,11,0.06);border:1px solid rgba(245,158,11,0.2);border-radius:8px;margin-bottom:5px">'
+        + '<div style="flex:1;min-width:0">'
+        + '<div style="font-size:12px;font-weight:600;color:var(--text)">' + safeEsc(s.name) + '</div>'
+        + '<div style="font-size:10px;color:var(--text3);margin-top:2px">' + safeEsc(s.rollNo||'') + ' · Bus: ' + (s.busNo||'—') + ' · Stop: ' + (s.boardingAt||'—') + '</div>'
+        + '</div>'
+        + '<div style="font-size:10px;color:var(--amber2);flex-shrink:0;font-weight:700">No fee set</div>'
+        + '</div>';
+    });
+  }
+
+  if (_agAlreadyPd.length) {
+    html += '<div style="font-size:11px;color:var(--text3);font-weight:800;letter-spacing:.5px;text-transform:uppercase;margin-bottom:6px;margin-top:12px">⏭ Already Paid — ' + _agAlreadyPd.length + ' students (skip)</div>';
+  }
+
+  if (!_agMatches.length && !_agNoMatch.length && !_agAlreadyPd.length) {
+    html = '<div style="text-align:center;padding:30px;color:var(--text3);font-size:13px">👥 No students found. <a href="students.html" style="color:var(--neon2)">Add students</a> first.</div>';
+  }
+
+  document.getElementById('agPreview').innerHTML = html;
+  document.getElementById('agSummaryBox').style.display = 'none';
+
+  var runBtn = document.getElementById('agRunBtn');
+  runBtn.disabled = _agMatches.length === 0;
+  runBtn.style.opacity = _agMatches.length ? '1' : '0.45';
+}
+
+function runAutoGenerate() {
+  if (!_agMatches.length) return;
+
+  var autoReceipt = document.getElementById('ag_auto_receipt').checked;
+  var today       = new Date().toISOString().slice(0, 10);
+  var students    = getStudents();
+  var generated   = 0;
+
+  _agMatches.forEach(function(m) {
+    var idx = students.findIndex(function(s){ return s.id === m.student.id; });
+    if (idx < 0) return;
+
+    students[idx].feePaid     = true;
+    students[idx].active      = true;
+    students[idx].feeAmount   = m.fee.fee;
+    students[idx].feeTotalFee = m.fee.fee;
+    students[idx].feePayType  = 'full';
+    students[idx].feeBalance  = 0;
+    students[idx].feePaidDate = today;
+    if (autoReceipt && !students[idx].feeReceiptNo) {
+      var roll = (students[idx].rollNo || students[idx].id || 'STU').replace(/\s+/g, '');
+      students[idx].feeReceiptNo = 'AG-' + roll + '-' + today.replace(/-/g,'');
+    }
+    generated++;
+  });
+
+  saveStudents(students);
+
+  // Show success summary
+  var box = document.getElementById('agSummaryBox');
+  box.innerHTML = '<b style="color:var(--green2);font-size:14px">✅ ' + generated + ' students fee generated!</b>'
+    + '<div style="color:var(--text2);margin-top:5px;font-size:11px">'
+    + '• Fee amount auto-filled from boarding point table<br>'
+    + '• Pass activated for all generated students<br>'
+    + (_agNoMatch.length ? '• ' + _agNoMatch.length + ' students skipped (no matching fee configured)' : '')
+    + '</div>';
+  box.style.display = 'block';
+
+  document.getElementById('agRunBtn').textContent = '✓ Done!';
+  document.getElementById('agRunBtn').disabled = true;
+
+  renderStatusTable();
+  showToast('✅ Auto-generated ' + generated + ' fee bills!', 'success');
+
+  // Refresh preview
+  _agAlreadyPd = _agAlreadyPd.concat(_agMatches.map(function(m){ return m.student; }));
+  _agMatches = [];
+  renderAgPreview();
+  document.getElementById('agSummaryBox').style.display = 'block';
+  box.innerHTML = '<b style="color:var(--green2);font-size:14px">✅ ' + generated + ' students fee generated!</b>'
+    + '<div style="color:var(--text2);margin-top:5px;font-size:11px">'
+    + '• Fee amount auto-filled from boarding point table<br>'
+    + '• Pass activated for all generated students'
+    + (_agNoMatch.length ? '<br>• ' + _agNoMatch.length + ' students skipped (no matching fee configured)' : '')
+    + '</div>';
+}
+
+function closeAutoGenModal() {
+  document.getElementById('autoGenModal').classList.add('hidden');
+  document.getElementById('agRunBtn').textContent = '⚡ Generate Now';
+  document.getElementById('agRunBtn').disabled = false;
+}
+</script>
+
+<!-- ══ QUICK FEE MODAL ══ -->
+<div class="modal-overlay hidden" id="quickFeeModal" style="position:fixed;inset:0;background:rgba(0,0,0,.82);align-items:center;justify-content:center;z-index:300;padding:16px;backdrop-filter:blur(6px)">
+  <div class="modal" style="max-width:400px">
+    <div class="modal-header">
+      <div class="modal-title">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+        Set Fee — <span id="qf_name" style="color:var(--neon)"></span>
+      </div>
+      <button class="modal-close" onclick="closeQuickFee()">✕</button>
+    </div>
+
+    <!-- 1. Fee Amount -->
+    <div class="form-group">
+      <label class="form-label">Fee Amount (₹) *</label>
+      <input type="number" class="form-input" id="qf_amount" placeholder="e.g. 2500" min="0" step="100"
+        style="font-family:var(--font-head);font-size:20px;font-weight:800;color:var(--green2)">
+    </div>
+
+    <!-- Payment type -->
+    <div class="pay-type-row" style="margin-bottom:14px">
+      <button class="pay-type-btn selected-full" id="qf_pt_full" onclick="qfSelectType('full')">
+        <span class="pt-icon">💰</span><span>Full</span>
+      </button>
+      <button class="pay-type-btn" id="qf_pt_partial" onclick="qfSelectType('partial')">
+        <span class="pt-icon">💸</span><span>Partial</span>
+      </button>
+    </div>
+
+    <!-- 2. Bus strip + Pass Type + Period From + Period To -->
+    <div style="background:var(--surface2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-bottom:14px">
+      <div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">
+        <div style="flex:1;min-width:0">
+          <div style="font-size:11px;color:var(--text3)">🚌 <span id="qf_bus"></span> &nbsp;·&nbsp; 📍 <span id="qf_stop"></span></div>
+          <div style="font-size:10px;color:var(--text3);margin-top:2px"><span id="qf_roll"></span></div>
+        </div>
+        <div id="qf_status_pill"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="display:flex;flex-direction:column;gap:3px">
+          <label style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;text-transform:uppercase">🎫 Pass Type</label>
+          <select class="form-input" id="qf_pass_type" style="height:44px;font-size:14px;color:var(--neon);background:var(--surface3);-webkit-appearance:auto;appearance:auto;padding:8px 12px"></select>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <label style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;text-transform:uppercase">📅 Period From</label>
+            <input type="date" class="form-input" id="qf_period_from" style="height:44px;font-size:13px;color:var(--green2);padding:8px 10px">
+          </div>
+          <div style="display:flex;flex-direction:column;gap:3px">
+            <label style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.5px;text-transform:uppercase">📅 Period To</label>
+            <input type="date" class="form-input" id="qf_period_to" style="height:44px;font-size:13px;color:var(--amber2);padding:8px 10px">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 3. Date -->
+    <div class="form-group">
+      <label class="form-label">Date</label>
+      <input type="date" class="form-input" id="qf_date">
+    </div>
+
+    <!-- 4. TM Signature on Record -->
+    <div style="background:var(--surface2);border:1px solid var(--border2);border-radius:9px;padding:10px 12px;margin-bottom:14px;text-align:center">
+      <div style="font-size:10px;font-weight:700;color:var(--text3);letter-spacing:.6px;text-transform:uppercase;margin-bottom:8px">🖊 TM Signature on Record</div>
+      <div id="qf_sig_wrap">
+        <img id="qf_sig_img" style="max-height:60px;max-width:200px;object-fit:contain;background:#fff;border-radius:6px;padding:6px;display:none" alt="TM Sig"/>
+        <div id="qf_sig_none" style="font-size:11px;color:var(--text3)">No signature set — go to Admin → TM Setup</div>
+      </div>
+    </div>
+
+    <!-- 5. TM Password -->
+    <div class="form-group" id="qf_pwd_group" style="margin-top:4px">
+      <label class="form-label" style="color:var(--neon)">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:4px;vertical-align:middle"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        TM Password (to Sign)
+      </label>
+      <div style="position:relative">
+        <input type="password" class="form-input" id="qf_tm_pwd" placeholder="TM signing password…" autocomplete="current-password" onkeydown="if(event.key==='Enter')saveQuickFee()" style="padding-right:42px!important">
+        <button type="button" onclick="togglePwdVisibility('qf_tm_pwd','qf_pwd_eye')" id="qf_pwd_eye" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;padding:4px;color:var(--text3);display:flex;align-items:center">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+      </div>
+      <div id="qf_pwd_error" style="display:none;color:var(--red2);font-size:11px;margin-top:4px;font-weight:700">❌ Wrong password</div>
+      <div id="qf_no_setup" style="display:none;color:var(--amber2);font-size:11px;margin-top:4px;font-weight:700">⚠️ TM Setup not done — <button onclick="closeQuickFee();openTmSetup()" style="background:none;border:none;color:var(--neon);font-size:11px;font-weight:800;cursor:pointer;padding:0;font-family:inherit">Setup Now →</button></div>
+    </div>
+
+    <input type="hidden" id="qf_sid">
+    <input type="hidden" id="qf_pay_type" value="full">
+    <input type="hidden" id="qf_sug_amt" value="0">
+
+    <!-- TM Sign Record (shown after save) -->
+    <div id="qf_tm_record" style="display:none;margin-top:10px;background:rgba(0,255,119,0.07);border:1px solid rgba(0,255,119,0.25);border-radius:8px;padding:10px 12px">
+      <div style="font-size:10px;font-weight:700;color:var(--green2);letter-spacing:.5px;margin-bottom:6px">✅ TM SIGNED RECORD</div>
+      <div style="display:flex;justify-content:space-between;font-size:11px">
+        <span style="color:var(--text3)">Signed By</span>
+        <span style="color:var(--text);font-weight:600" id="qf_tm_rec_name">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px">
+        <span style="color:var(--text3)">Signed On</span>
+        <span style="color:var(--text);font-weight:600" id="qf_tm_rec_date">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px">
+        <span style="color:var(--text3)">Pass Type</span>
+        <span style="color:var(--neon);font-weight:600" id="qf_tm_rec_pass">—</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:11px;margin-top:4px">
+        <span style="color:var(--text3)">Period</span>
+        <span style="color:var(--green2);font-weight:600" id="qf_tm_rec_period">—</span>
+      </div>
+    </div>
+
+    <button class="btn-submit" onclick="saveQuickFee()" style="margin-top:8px">✍️ TM Sign &amp; Save</button>
+    <button class="btn-cancel" onclick="closeQuickFee()">Cancel</button>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// INLINE FEE — direct edit in table cell
+// ═══════════════════════════════════════════════════
+function inlineFeeConfirm(sid) {
+  var inp = document.getElementById('ifeeinp_' + sid);
+  if (!inp) return;
+  var val = +inp.value;
+  if (!val || val <= 0) return; // ignore blank / zero
+
+  var students = getStudents();
+  var idx = students.findIndex(function(s){ return s.id === sid; });
+  if (idx < 0) return;
+
+  students[idx].feePaid     = true;
+  students[idx].active      = true;
+  students[idx].feeAmount   = val;
+  students[idx].feeTotalFee = val;
+  students[idx].feePayType  = 'full';
+  students[idx].feeBalance  = 0;
+  if (!students[idx].feePaidDate) students[idx].feePaidDate = new Date().toISOString().slice(0,10);
+
+  saveStudents(students);
+  showToast('✅ Fee ₹' + val.toLocaleString('en-IN') + ' saved for ' + (students[idx].name||'student'), 'success');
+  renderStatusTable();
+}
+
+// ═══════════════════════════════════════════════════
+// QUICK FEE MODAL
+// ═══════════════════════════════════════════════════
+function openQuickFee(sid) {
+  var students = getStudents();
+  var s = students.find(function(x){ return x.id === sid; });
+  if (!s) return;
+
+  // Lookup suggested fee
+  var fees = getFees();
+  var sBusQ   = (s.busNo      || '').toString().trim().toLowerCase();
+  var sPointQ = (s.boardingAt || '').toString().trim().toLowerCase();
+  var match = fees.find(function(f){
+    var fBus   = (f.busNo || '').toString().trim().toLowerCase();
+    var fPoint = (f.point || '').toString().trim().toLowerCase();
+    return fBus === sBusQ && fPoint === sPointQ && f.fee > 0;
+  });
+  if (!match) match = fees.find(function(f){
+    var fPoint = (f.point || '').toString().trim().toLowerCase();
+    return fPoint === sPointQ && f.fee > 0;
+  });
+  var sugAmt = match ? match.fee : 0;
+
+  document.getElementById('qf_sid').value   = sid;
+  document.getElementById('qf_name').textContent = s.name || '—';
+  document.getElementById('qf_bus').textContent  = s.busNo || '—';
+  document.getElementById('qf_stop').textContent = s.boardingAt || '—';
+  document.getElementById('qf_roll').textContent = s.rollNo || '';
+
+  // Populate pass type select — try all known keys
+  var passTypes = [];
+  try { passTypes = JSON.parse(localStorage.getItem('bus_pass_types') || 'null') || []; } catch(e) {}
+  if (!passTypes.length) { try { passTypes = JSON.parse(localStorage.getItem('pass_types') || 'null') || []; } catch(e) {} }
+  if (!passTypes.length && window.BUS_CONFIG && window.BUS_CONFIG.passTypes && window.BUS_CONFIG.passTypes.length)
+    passTypes = window.BUS_CONFIG.passTypes;
+  if (!passTypes.length) passTypes = ['Semester', 'Annual', 'Monthly', 'Quarterly'];
+  var ptSel = document.getElementById('qf_pass_type');
+  ptSel.innerHTML = '<option value="" style="background:#0b0b34;color:#8899cc">-- Select --</option>' + passTypes.map(function(p){
+    return '<option value="'+p+'" style="background:#0b0b34;color:#f0f2ff"'+(s.passType===p?' selected':'')+'>'+p+'</option>';
+  }).join('');
+  if (s.passType && passTypes.indexOf(s.passType) < 0) {
+    ptSel.innerHTML += '<option value="'+s.passType+'" style="background:#0b0b34;color:#f0f2ff" selected>'+s.passType+'</option>';
+  }
+
+  // Show TM signature on record
+  var tmSigData = localStorage.getItem('bus_tm_sig_image') || localStorage.getItem(TM_SIG_KEY) || '';
+  var sigImg  = document.getElementById('qf_sig_img');
+  var sigNone = document.getElementById('qf_sig_none');
+  if (tmSigData) {
+    sigImg.src = tmSigData;
+    sigImg.style.display = 'inline-block';
+    sigNone.style.display = 'none';
+  } else {
+    sigImg.style.display = 'none';
+    sigNone.style.display = 'block';
+  }
+
+  document.getElementById('qf_period_from').value = s.periodFrom || '';
+  document.getElementById('qf_period_to').value   = s.periodTo   || '';
+  document.getElementById('qf_sug_amt').value    = sugAmt;
+  document.getElementById('qf_amount').value     = s.feeAmount || sugAmt || '';
+
+  document.getElementById('qf_date').value       = s.feePaidDate || new Date().toISOString().slice(0,10);
+
+  // Status pill
+  var isPaid = !!s.feePaid;
+  var isPartial = isPaid && s.feePayType === 'partial';
+  document.getElementById('qf_status_pill').innerHTML = !isPaid
+    ? '<span class="fee-paid-badge unpaid" style="font-size:10px">✗ UNPAID</span>'
+    : isPartial
+      ? '<span class="fee-paid-badge" style="background:rgba(255,221,0,.15);color:var(--amber2);border:1px solid rgba(255,221,0,.4);font-size:10px">◑ PARTIAL</span>'
+      : '<span class="fee-paid-badge paid" style="font-size:10px">✓ PAID</span>';
+
+  // Suggest area
+  var sa = document.getElementById('qf_suggest_area');
+  if (sa) {
+    if (sugAmt) {
+      sa.innerHTML = '<div class="qf-suggest-chip" onclick="document.getElementById(\'qf_amount\').value=' + sugAmt + ';document.getElementById(\'qf_amount\').focus()">'
+        + '⚡ ₹' + Number(sugAmt).toLocaleString('en-IN')
+        + '<span style="font-size:10px;font-weight:500;color:var(--text2);font-family:var(--font-body)">· Click to use</span>'
+        + '</div>'
+        + '<div style="font-size:10px;color:var(--text3)">Based on: ' + safeEsc(s.boardingAt||'') + ' stop fee</div>';
+    } else {
+      sa.innerHTML = '';
+    }
+  }
+
+  // Pay type
+  qfSelectType(s.feePayType === 'partial' ? 'partial' : 'full');
+
+  var qfm = document.getElementById('quickFeeModal');
+  qfm.classList.remove('hidden');
+  qfm.style.display = 'flex';
+  // Reset TM password field and errors
+  document.getElementById('qf_tm_pwd').value = '';
+  document.getElementById('qf_pwd_error').style.display = 'none';
+  document.getElementById('qf_no_setup').style.display  = 'none';
+  document.getElementById('qf_tm_record').style.display = 'none';
+  var saveBtn = document.querySelector('#quickFeeModal .btn-submit');
+  if (saveBtn) { saveBtn.textContent = '✍️ TM Sign & Save'; saveBtn.onclick = saveQuickFee; }
+  setTimeout(function(){ document.getElementById('qf_amount').focus(); }, 120);
+}
+
+function qfSelectType(type) {
+  document.getElementById('qf_pay_type').value = type;
+  document.getElementById('qf_pt_full').className    = type === 'full'    ? 'pay-type-btn selected-full'    : 'pay-type-btn';
+  document.getElementById('qf_pt_partial').className = type === 'partial' ? 'pay-type-btn selected-partial' : 'pay-type-btn';
+}
+
+function saveQuickFee() {
+  var sid     = document.getElementById('qf_sid').value;
+  var amount  = +document.getElementById('qf_amount').value;
+  var type    = document.getElementById('qf_pay_type').value;
+  var receipt = '';
+  var date    = document.getElementById('qf_date').value;
+  var sugAmt  = +document.getElementById('qf_sug_amt').value;
+  var passType   = document.getElementById('qf_pass_type').value.trim();
+  var periodFrom = document.getElementById('qf_period_from').value;
+  var periodTo   = document.getElementById('qf_period_to').value;
+  var inputPwd = (document.getElementById('qf_tm_pwd').value || '').trim();
+
+  // Hide previous errors
+  document.getElementById('qf_pwd_error').style.display = 'none';
+  document.getElementById('qf_no_setup').style.display  = 'none';
+
+  if (!amount || amount <= 0) { showToast('⚠️ Please enter the fee amount', 'error'); return; }
+
+  // Validate TM password
+  var savedHash = localStorage.getItem(TM_PWD_KEY);
+  var tmSig     = localStorage.getItem(TM_SIG_KEY);
+
+  if (!savedHash || !tmSig) {
+    document.getElementById('qf_no_setup').style.display = 'block';
+    return;
+  }
+  if (!inputPwd) {
+    document.getElementById('qf_pwd_error').style.display = 'block';
+    document.getElementById('qf_pwd_error').textContent = '❌ Please enter TM Password';
+    document.getElementById('qf_tm_pwd').focus();
+    return;
+  }
+  var inputHash = btoa(unescape(encodeURIComponent(inputPwd)));
+  if (inputHash !== savedHash) {
+    document.getElementById('qf_pwd_error').style.display = 'block';
+    document.getElementById('qf_pwd_error').textContent = '❌ Wrong password';
+    document.getElementById('qf_tm_pwd').value = '';
+    document.getElementById('qf_tm_pwd').focus();
+    return;
+  }
+
+  // Password OK — save fee data
+  var students = getStudents();
+  var idx = students.findIndex(function(s){ return s.id === sid; });
+  if (idx < 0) return;
+
+  var balance = (type === 'partial' && sugAmt > 0) ? Math.max(0, sugAmt - amount) : 0;
+
+  students[idx].feePaid      = true;
+  students[idx].active       = true;
+  students[idx].feeAmount    = amount;
+  students[idx].feeTotalFee  = sugAmt || amount;
+  students[idx].feePayType   = type;
+  students[idx].feeBalance   = balance;
+  students[idx].feeReceiptNo = receipt;
+  students[idx].feePaidDate  = date || new Date().toISOString().slice(0,10);
+  if (passType)   students[idx].passType   = passType;
+  if (periodFrom) students[idx].periodFrom = periodFrom;
+  if (periodTo)   students[idx].periodTo   = periodTo;
+  saveStudents(students);
+
+  // Apply TM signature immediately
+  var sigs = getSigs();
+  var signedTs = Date.now();
+  sigs[sid] = { dataUrl: tmSig, ts: signedTs, name: 'Transport Manager' };
+  saveSigs(sigs);
+
+  // Show TM sign record inside modal
+  var recDiv = document.getElementById('qf_tm_record');
+  document.getElementById('qf_tm_rec_name').textContent   = 'Transport Manager';
+  document.getElementById('qf_tm_rec_date').textContent   = new Date(signedTs).toLocaleString('en-IN');
+  document.getElementById('qf_tm_rec_pass').textContent   = passType || students[idx].passType || '—';
+  document.getElementById('qf_tm_rec_period').textContent = (periodFrom || students[idx].periodFrom || '—') + ' → ' + (periodTo || students[idx].periodTo || '—');
+  recDiv.style.display = 'block';
+
+  // Change save button to "Close"
+  var saveBtn = document.querySelector('#quickFeeModal .btn-submit');
+  if (saveBtn) { saveBtn.textContent = '✓ Done — Close'; saveBtn.onclick = closeQuickFee; }
+
+  renderStatusTable();
+  if (typeof renderBillCards === 'function') renderBillCards();
+
+  var msg = type === 'partial'
+    ? '⚠️ Partial ₹' + amount.toLocaleString('en-IN') + ' saved · Due: ₹' + balance.toLocaleString('en-IN')
+    : '✅ Fee Paid & TM Signed — Pass Activated';
+  showToast(msg, type === 'partial' ? '' : 'success');
+}
+
+function closeQuickFee() {
+  var qfm = document.getElementById('quickFeeModal');
+  qfm.classList.add('hidden');
+  qfm.style.display = 'none';
+}
+
+// ── PASSWORD SHOW / HIDE TOGGLE ──
+function togglePwdVisibility(inputId, btnId) {
+  var input = document.getElementById(inputId);
+  var btn   = document.getElementById(btnId);
+  if (!input || !btn) return;
+  var isHidden = input.type === 'password';
+  input.type = isHidden ? 'text' : 'password';
+  // Eye-open vs eye-off icon
+  var eyeOpen = '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>';
+  var eyeOff  = '<path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/>';
+  var svg = btn.querySelector('svg');
+  if (svg) svg.innerHTML = isHidden ? eyeOff : eyeOpen;
+  btn.style.color = isHidden ? 'var(--accent)' : 'var(--text3)';
+  input.focus();
+}
+</script>
+
+<nav class="mob-nav" id="mobNav">
+  <div class="mob-nav-inner">
+    <a href="dashboard.html" class="mob-nav-link"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg></span><span class="mob-label">HOME</span></a>
+    <a href="students.html" class="mob-nav-link"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span><span class="mob-label">STUDENTS</span></a>
+    <a href="buses.html" class="mob-nav-link"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><path d="M8 6v6"/><path d="M16 6v6"/><path d="M2 12h19.6"/><path d="M18 18h3s.5-1.7.8-2.8c.1-.4.2-.8.2-1.2 0-.4-.1-.8-.2-1.2l-1.4-5C20.1 6.8 19.1 6 18 6H4a2 2 0 0 0-2 2v10h3"/><circle cx="7" cy="18" r="2"/><path d="M9 18h5"/><circle cx="16" cy="18" r="2"/></svg></span><span class="mob-label">BUSES</span></a>
+    <a href="fee-bill.html" class="mob-nav-link active"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg></span><span class="mob-label">FEES</span></a>
+    <a href="admin.html" class="mob-nav-link" data-admin-hold="1"><span style="display:inline-flex;align-items:center;width:20px;height:20px;stroke:currentColor;fill:none"><svg viewBox="0 0 24 24" stroke-width="2.2" stroke="currentColor" fill="none"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg></span><span class="mob-label">ADMIN</span></a>
+  </div>
+</nav>
+<script>
+function toggleHam(){
+  var btn=document.getElementById('hamBtn');
+  var menu=document.getElementById('hamMenu');
+  var overlay=document.getElementById('hamOverlay');
+  var open=btn.classList.toggle('open');
+  menu.style.display=open?'block':'none';
+  overlay.style.display=open?'block':'none';
+}
+function closeHam(){
+  var btn=document.getElementById('hamBtn');
+  var menu=document.getElementById('hamMenu');
+  var overlay=document.getElementById('hamOverlay');
+  btn.classList.remove('open');
+  menu.style.display='none';
+  overlay.style.display='none';
+}
+</script>
+
+<script>
+// ── RUNTIME COLOR FIX — force button colors after shared.css loads ──
+(function applyButtonFix() {
+  function fix() {
+    // Export CSV buttons → orange
+    document.querySelectorAll('.btn-export-csv').forEach(function(btn) {
+      btn.style.setProperty('background', 'rgba(249,115,22,0.15)', 'important');
+      btn.style.setProperty('border', '1px solid rgba(249,115,22,0.5)', 'important');
+      btn.style.setProperty('color', '#fb923c', 'important');
+      btn.style.setProperty('animation', 'none', 'important');
+      btn.style.setProperty('background-image', 'none', 'important');
+    });
+    // Auto Generate buttons → cyan
+    document.querySelectorAll('.btn-auto-gen').forEach(function(btn) {
+      btn.style.setProperty('background', 'rgba(34,211,238,0.1)', 'important');
+      btn.style.setProperty('border', '1px solid rgba(34,211,238,0.4)', 'important');
+      btn.style.setProperty('color', '#22d3ee', 'important');
+      btn.style.setProperty('animation', 'none', 'important');
+      btn.style.setProperty('background-image', 'none', 'important');
+    });
+  }
+  // Run immediately and after DOM ready
+  fix();
+  document.addEventListener('DOMContentLoaded', fix);
+  window.addEventListener('load', fix);
+  // Also run after slight delay (shared.css async load)
+  setTimeout(fix, 100);
+  setTimeout(fix, 500);
+})();
+</script>
+<script>
+// ── AUTOFILL CLEAR: force-clear search inputs on load ──
+window.addEventListener('load', function() {
+  setTimeout(function() {
+    ['busSearchInput','billSearch','statusSearch'].forEach(function(id) {
+      var el = document.getElementById(id);
+      if (el) el.value = '';
+    });
+  }, 250);
+});
+</script>
+
+<script>
+// Fallback: force render after full page load
+window.addEventListener('load', function() {
+  try {
+    var grid = document.getElementById('busListGrid');
+    if (grid && !grid.innerHTML.trim()) {
+      if (typeof renderBusList === 'function') renderBusList();
+    }
+    var ss = document.getElementById('statusTbody');
+    if (ss && !ss.innerHTML.trim()) {
+      if (typeof renderStatusTable === 'function') renderStatusTable();
+    }
+    if (typeof updateSummaryStats === 'function') updateSummaryStats();
+  } catch(e) { console.error('load fallback:', e); }
+});
+</script>
+
+<script src="settings-loader.js"></script>
+<script>
+// ── Call init() after settings-loader has set all feature flags ──
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', function() {
+    if (typeof window._MBP_FEES_INIT === 'function') window._MBP_FEES_INIT();
+  });
+} else {
+  if (typeof window._MBP_FEES_INIT === 'function') window._MBP_FEES_INIT();
+}
+</script>
+
+<!-- ══ CROSS-TAB REAL-TIME SYNC ══ -->
+<script>
+(function() {
+  // Re-render bill panel when students data changes in any tab
+  function onStorageSync(e) {
+    if (!e) return;
+    var key = e.key || '';
+    var isStudentKey = key === 'bus_students' || key === 'bc_fee_sync_ts';
+    var isFeeKey     = key === 'bus_fees_data' || key === 'bus_fees' || key === 'bus_fees_sync_ts';
+    if (!isStudentKey && !isFeeKey) return;
+
+    // Only refresh visible tab to avoid unnecessary work
+    var statusTab = document.getElementById('tabStatus');
+    var feesTab   = document.getElementById('tabFees');
+
+    if (isStudentKey && statusTab && statusTab.style.display !== 'none') {
+      try { renderStatusTable(); } catch(er) {}
+      try { renderBillCards();   } catch(er) {}
+    }
+    if (isFeeKey && feesTab && feesTab.style.display !== 'none') {
+      try { renderBusList();       } catch(er) {}
+      try { updateSummaryStats();  } catch(er) {}
+    }
+
+    // Always update summary stats & unpaid badge
+    try { updateSummaryStats(); } catch(er) {}
+    try {
+      var students = getStudents ? getStudents() : [];
+      var unpaid   = students.filter(function(s){ return !s.feePaid; }).length;
+      var badge    = document.getElementById('unpaidBadge');
+      if (badge) { badge.textContent = unpaid; badge.style.display = unpaid > 0 ? 'inline' : 'none'; }
+    } catch(er) {}
+  }
+
+  window.addEventListener('storage', onStorageSync);
+
+  // Also show a live-sync toast so the user knows it refreshed
+  var _syncToastTimer = null;
+  window.addEventListener('storage', function(e) {
+    if (!e || (e.key !== 'bus_students' && e.key !== 'bc_fee_sync_ts')) return;
+    clearTimeout(_syncToastTimer);
+    _syncToastTimer = setTimeout(function() {
+      try { showToast('🔄 Bill synced from another tab', ''); } catch(er) {}
+    }, 80);
+  });
+})();
+</script>
+
+<!-- ══ FIXED FOOTER — landscape mobile + desktop only ══ -->
+
+<!-- ══ FIXED FOOTER ══ -->
+<footer id="siteFooter" class="is546">
+  <!-- Left: Sheet indicator -->
+  <div class="is547">
+    <div id="driveIndicatorDot" class="is570"></div>
+    <span id="driveIndicatorLabel" class="is571">📋 Sheet</span>
+    <span id="driveIndicatorSymbol" class="is572">✗</span>
+  </div>
+  <!-- Center: brand text -->
+  <span class="is548">MAHENDRA BUS PASS</span>
+  <!-- Right: Drive indicator -->
+  <div class="is549">
+    <div id="dashDriveDot" class="is570"></div>
+    <span id="dashDriveLabel" class="is571">📁 Drive</span>
+    <span id="dashDriveSymbol" class="is572">✗</span>
+  </div>
+</footer>
+<script>
+(function(){
+  var url = localStorage.getItem('bus_sheet_url') || '';
+  var ok  = !!(url && url.trim());
+  var col = ok ? '#34d399' : '#f87171';
+  var shd = ok ? '0 0 8px #34d399, 0 0 16px rgba(52,211,153,0.35)' : '0 0 8px rgba(248,113,113,0.9)';
+  var sym = ok ? '\u2713' : '\u2717';
+  ['driveIndicatorDot','dashDriveDot'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.style.background=col;el.style.boxShadow=shd;}
+  });
+  ['driveIndicatorSymbol','dashDriveSymbol'].forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.textContent=sym;el.style.color=col;}
+  });
+  var labels={'driveIndicatorLabel':'\uD83D\uDCCB Sheet','dashDriveLabel':'\uD83D\uDCC1 Drive'};
+  Object.keys(labels).forEach(function(id){
+    var el=document.getElementById(id);
+    if(el){el.textContent=labels[id];el.style.color=col;}
+  });
+})();
+</script>
+
+</body>
